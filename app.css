@@ -408,6 +408,43 @@ header {
   background: #0a0a0a;
   overflow: hidden;
 }
+
+/* Warstwa łapiąca gesty nad ramką – tylko na ekranach dotykowych */
+.cam-modal-swipe {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: none;
+  touch-action: none;
+}
+@media (pointer: coarse) {
+  .cam-modal-swipe { display: block; }
+}
+.cam-modal-swipe.is-pass,
+.cam-modal.is-interactive .cam-modal-swipe {
+  display: none;
+}
+
+.cam-modal-hint {
+  position: absolute;
+  left: 50%;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  transform: translate(-50%, 8px);
+  z-index: 10;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .14);
+  color: #fff;
+  font-size: 14px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .3s ease, transform .3s ease;
+}
+.cam-modal.show-hint .cam-modal-hint {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
 .frame iframe {
   position: absolute;
   inset:-3px;
@@ -725,7 +762,11 @@ footer {
   margin: 0;
   padding: 0;
   border: 0;
-  background: rgba(0, 0, 0, .85);
+  background: rgba(0, 0, 0, calc(.85 * var(--modal-fade, 1)));
+  touch-action: none;
+  overscroll-behavior: contain;
+  -webkit-user-select: none;
+  user-select: none;
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   overflow: hidden;
@@ -796,6 +837,7 @@ html:has(.cam-modal[open]) {
   height: min(100dvh, calc(100vw * 9 / 16));
   background: #0a0a0a;
   overflow: hidden;
+  will-change: translate, opacity;
 }
 
 .cam-modal-frame-wrap iframe {
@@ -818,4 +860,5 @@ html:has(.cam-modal[open]) {
   text-shadow: 0 1px 6px rgba(0, 0, 0, .6);
   background: linear-gradient(to top, rgba(0, 0, 0, .6), transparent);
   pointer-events: none;
+  z-index: 2;
 }

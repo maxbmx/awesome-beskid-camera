@@ -162,6 +162,8 @@ function updateModalContent(index) {
   camModalIframe = swapFrameSrc(camModalIframe, getCameraUrl(card));
   camModalIframe.title = `Kamera: ${name}`;
   camModalLabel.textContent = `${name} · ${TAGS[cat]}`;
+  // Mapy i wykresy pogody przewija się palcem, więc nad nimi nie łapiemy gestów
+  camModal.classList.toggle('is-interactive', cat === 'weather');
   currentModalIndex = index;
 }
 
@@ -253,6 +255,140 @@ function stepModal(dir) {
   }
 }
 
+// Przejście do sąsiedniej kamery z animacją: obraz wyjeżdża w stronę gestu, nowy wjeżdża z drugiej.
+// Animujemy tylko właściwość translate (kompozytor GPU), bez przeliczania układu strony.
+const camModalWrap = camModal.querySelector('.cam-modal-frame-wrap');
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let slideBusy = false;
+async function slideStep(dir, fromX = 0) {
+  if (slideBusy) return;
+  if (reduceMotion.matches || !camModalWrap.animate) {
+    camModalWrap.style.translate = '';
+    camModalWrap.style.opacity = '';
+    stepModal(dir);
+    return;
+  }
+  slideBusy = true;
+  const w = camModalWrap.offsetWidth;
+  try {
+    await camModalWrap.animate(
+      [{ translate: `${fromX}px 0`, opacity: camModalWrap.style.opacity || 1 }, { translate: `${-dir * w}px 0`, opacity: 0 }],
+      { duration: Math.max(90, 200 * (1 - Math.abs(fromX) / w)), easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' }
+    ).finished;
+    stepModal(dir);
+    camModalWrap.getAnimations().forEach(a => a.cancel());
+    camModalWrap.style.translate = '';
+    camModalWrap.style.opacity = '';
+    await camModalWrap.animate(
+      [{ translate: `${dir * w * 0.35}px 0`, opacity: 0 }, { translate: '0 0', opacity: 1 }],
+      { duration: 240, easing: 'cubic-bezier(.2,.8,.2,1)' }
+    ).finished;
+  } catch (_) {
+    // animację przerwało zamknięcie podglądu
+  } finally {
+    camModalWrap.getAnimations().forEach(a => a.cancel());
+    camModalWrap.style.translate = '';
+    camModalWrap.style.opacity = '';
+    slideBusy = false;
+  }
+}
+
+// Gesty palcem w podglądzie: w bok – sąsiednia kamera, w dół – zamknięcie.
+// Ramka z innej domeny nie oddaje zdarzeń dotyku, dlatego na urządzeniach dotykowych
+// leży nad nią przezroczysta warstwa (.cam-modal-swipe). Stuknięcie ją wyłącza na chwilę,
+// żeby można było nacisnąć np. przycisk odtwarzania w samym odtwarzaczu.
+{
+  const swipeLayer = camModal.querySelector('.cam-modal-swipe');
+  let passTimer = 0;
+  const restoreLayer = () => { clearTimeout(passTimer); swipeLayer.classList.remove('is-pass'); };
+  const passThrough = () => {
+    swipeLayer.classList.add('is-pass');
+    clearTimeout(passTimer);
+    passTimer = setTimeout(restoreLayer, 2500);
+  };
+  // Fokus w ramce = użytkownik w nią stuknął; po chwili przywróć gesty
+  window.addEventListener('blur', () => {
+    if (swipeLayer.classList.contains('is-pass')) { clearTimeout(passTimer); passTimer = setTimeout(restoreLayer, 800); }
+  });
+
+  let drag = null;
+  let raf = 0;
+  const render = () => {
+    raf = 0;
+    if (!drag) return;
+    const { dx, dy, axis } = drag;
+    if (axis === 'x') {
+      camModalWrap.style.translate = `${dx}px 0`;
+      camModalWrap.style.opacity = String(1 - Math.min(Math.abs(dx) / camModalWrap.offsetWidth, 1) * 0.5);
+    } else if (axis === 'y') {
+      const y = Math.max(0, dy);
+      camModalWrap.style.translate = `0 ${y}px`;
+      camModal.style.setProperty('--modal-fade', String(1 - Math.min(y / 400, 0.6)));
+    }
+  };
+  const reset = (animate) => {
+    const from = camModalWrap.style.translate;
+    camModalWrap.style.translate = '';
+    camModalWrap.style.opacity = '';
+    camModal.style.removeProperty('--modal-fade');
+    if (animate && from && camModalWrap.animate && !reduceMotion.matches) {
+      camModalWrap.animate([{ translate: from }, { translate: '0 0' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    }
+  };
+
+  camModal.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' || !e.isPrimary || slideBusy) return;
+    if (e.target.closest('button')) return;
+    if (camModal.classList.contains('is-interactive') && e.target.closest('.cam-modal-frame-wrap')) return;
+    drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: e.timeStamp, dx: 0, dy: 0, axis: null, vx: 0, lastX: e.clientX, lastT: e.timeStamp, onLayer: e.target === swipeLayer };
+  });
+  camModal.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    drag.dx = e.clientX - drag.x0;
+    drag.dy = e.clientY - drag.y0;
+    if (!drag.axis && Math.hypot(drag.dx, drag.dy) > 10) drag.axis = Math.abs(drag.dx) > Math.abs(drag.dy) ? 'x' : 'y';
+    const dt = e.timeStamp - drag.lastT;
+    if (dt > 0) { drag.vx = 0.7 * ((e.clientX - drag.lastX) / dt) + 0.3 * drag.vx; drag.lastX = e.clientX; drag.lastT = e.timeStamp; }
+    if (drag.axis && !raf) raf = requestAnimationFrame(render);
+  });
+  const end = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag;
+    drag = null;
+    cancelAnimationFrame(raf); raf = 0;
+    if (e.type === 'pointercancel') { reset(true); return; }
+    const w = camModalWrap.offsetWidth;
+    if (d.axis === 'x' && (Math.abs(d.dx) > w * 0.22 || (Math.abs(d.vx) > 0.45 && Math.abs(d.dx) > 30))) {
+      // palec w lewo = następna kamera
+      camModal.style.removeProperty('--modal-fade');
+      slideStep(d.dx < 0 ? 1 : -1, d.dx);
+    } else if (d.axis === 'y' && d.dy > 110) {
+      reset(false);
+      closeModal();
+    } else if (d.axis) {
+      reset(true);
+    } else if (d.onLayer && e.timeStamp - d.t0 < 400) {
+      passThrough();
+    }
+  };
+  camModal.addEventListener('pointerup', end);
+  camModal.addEventListener('pointercancel', end);
+  camModal.addEventListener('close', () => { drag = null; restoreLayer(); reset(false); });
+  // Safari bez touch-action: none mógłby przewijać/powiększać stronę pod podglądem
+  camModal.addEventListener('touchmove', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+
+  // Jednorazowa podpowiedź przy pierwszym otwarciu na telefonie
+  const HINT_KEY = 'abc:swipe-hint:v1';
+  const coarse = window.matchMedia('(pointer: coarse)');
+  camModal.addEventListener('pointerdown', () => camModal.classList.remove('show-hint'));
+  new MutationObserver(() => {
+    if (!camModal.open || !coarse.matches) return;
+    try { if (localStorage.getItem(HINT_KEY)) return; localStorage.setItem(HINT_KEY, '1'); } catch (_) { return; }
+    camModal.classList.add('show-hint');
+    setTimeout(() => camModal.classList.remove('show-hint'), 3200);
+  }).observe(camModal, { attributes: true, attributeFilter: ['open'] });
+}
+
 document.addEventListener('click', (e) => {
   if (e.target.closest?.('.fav-btn')) {
     const btn = e.target.closest('.fav-btn');
@@ -273,8 +409,8 @@ document.addEventListener('click', (e) => {
   }
   // Klik w tło (sam <dialog>) albo w przycisk zamknięcia
   if (e.target === camModal || e.target.closest?.('.cam-modal-close')) closeModal();
-  else if (e.target.closest?.('.cam-modal-prev')) stepModal(-1);
-  else if (e.target.closest?.('.cam-modal-next')) stepModal(1);
+  else if (e.target.closest?.('.cam-modal-prev')) slideStep(-1);
+  else if (e.target.closest?.('.cam-modal-next')) slideStep(1);
 });
 
 // Escape: zamykamy przez closeModal, żeby cofnąć też wpis historii
@@ -285,8 +421,8 @@ camModal.addEventListener('cancel', (e) => {
 
 document.addEventListener('keydown', (e) => {
   if (!isModalOpen()) return;
-  if (e.key === 'ArrowLeft') stepModal(-1);
-  else if (e.key === 'ArrowRight') stepModal(1);
+  if (e.key === 'ArrowLeft') slideStep(-1);
+  else if (e.key === 'ArrowRight') slideStep(1);
 });
 
 // Klik w obraz przenosi fokus do ramki i strzałki przestają działać – oddaj fokus przyciskowi zamknięcia
