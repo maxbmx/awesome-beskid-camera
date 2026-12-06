@@ -18,6 +18,7 @@
   --chip-text: #0a0a0a;
   --chip-bg-active: #171717;
   --chip-text-active: #fafafa;
+  --seg-track: #ececee;
   --footer-bg: #fff;
   --footer-text: #737373;
 }
@@ -38,6 +39,7 @@
     --chip-text: #fafafa;
     --chip-bg-active: #e5e5e5;
     --chip-text-active: #171717;
+    --seg-track: #1f1f1f;
     --footer-bg: #0a0a0a;
     --footer-text: #a1a1a1;
   }
@@ -274,68 +276,144 @@ header {
   appearance: none;
 }
 
-.chips {
-  margin-top: 14px;
+/* Filtry jako segmenty w stylu Apple: jasna „szyna”, ciemna pigułka wybranej opcji
+   przesuwa się płynnie, a gdy opcje się nie mieszczą – wiersz przewija się w bok strzałkami */
+.seg {
+  position: relative;
   display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 14px;
+  padding: 4px;
+  background: var(--seg-track);
+  border-radius: 999px;
+}
+.seg-region {
+  margin-top: 10px;
 }
 
-/* Miejsca: na telefonie jeden wiersz przewijany w bok, żeby nie spychać kamer w dół */
-.chips-region {
-  margin-top: 8px;
+.chips {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+  border-radius: 999px;
 }
-.chips-region .chip {
+.chips::-webkit-scrollbar {
+  display: none;
+}
+/* Wygaszenie krawędzi, za którymi są jeszcze opcje */
+.seg.can-prev .chips {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 28px);
+  mask-image: linear-gradient(to right, transparent, #000 28px);
+}
+.seg.can-next .chips {
+  -webkit-mask-image: linear-gradient(to left, transparent, #000 28px);
+  mask-image: linear-gradient(to left, transparent, #000 28px);
+}
+.seg.can-prev.can-next .chips {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+}
+
+.seg-indicator {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  border-radius: 999px;
+  background: var(--chip-bg-active);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .18);
+  transition: transform .35s cubic-bezier(.3, .7, .2, 1), width .35s cubic-bezier(.3, .7, .2, 1);
+  pointer-events: none;
+}
+.seg-indicator.no-anim {
+  transition: none;
+}
+
+.seg-arrow {
   flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  transition: opacity .15s ease, background-color .15s ease;
 }
-@media (max-width: 768px) {
-  .chips-region {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    margin: 0 -16px;
-    padding: 8px 16px; /* miejsce na powiększone pole dotyku i obrys fokusu */
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-  }
-  .chips-region::-webkit-scrollbar {
-    display: none;
-  }
+.seg-arrow[hidden] {
+  display: none;
+}
+.seg-arrow:hover:not(:disabled) {
+  background: var(--nav-hover);
+}
+.seg-arrow:disabled {
+  opacity: .3;
+  cursor: default;
 }
 
 .chip {
-  border: 1px solid var(--border);
-  background: var(--chip-bg);
+  flex: none;
+  position: relative;
+  z-index: 1;
+  border: 0;
+  background: transparent;
   color: var(--chip-text);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow);
-  padding: 7px 12px;
+  border-radius: 999px;
+  padding: 8px 15px;
   cursor: pointer;
   user-select: none;
-  position: relative;
+  white-space: nowrap;
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
-  line-height: 1.3;
-  transition: background-color .15s ease;
+  line-height: 1.25;
+  transition: color .25s ease, opacity .15s ease;
 }
 .chip:not(.active):hover {
-  background: var(--nav-hover);
+  opacity: .65;
 }
-/* Pole dotyku min. 44 px bez zmiany wyglądu */
+/* Pole dotyku min. 44 px bez zmiany wyglądu (32 + 2×6) */
 .chip::after {
   content: "";
   position: absolute;
-  inset: -8px -5px; /* liczone od wnętrza ramki 1px: 30 + 16 = 46 px */
+  inset: -6px 0;
 }
 .chip:focus-visible {
   outline: 2px solid var(--text);
-  outline-offset: 2px;
+  outline-offset: -2px;
+}
+.chip.active {
+  color: var(--chip-text-active);
+}
+/* Zanim skrypt ustawi pigułkę (lub bez JS) – tło na samym przycisku */
+.seg:not(.ready) .chip.active {
+  background: var(--chip-bg-active);
 }
 
-.chip.active {
-  background: var(--chip-bg-active);
-  border-color: var(--chip-bg-active);
-  color: var(--chip-text-active);
+@media (max-width: 480px) {
+  .chip {
+    padding: 8px 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seg-indicator,
+  .chips {
+    transition: none;
+    scroll-behavior: auto;
+  }
 }
 
 .container {
