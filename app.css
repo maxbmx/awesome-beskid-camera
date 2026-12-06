@@ -301,13 +301,10 @@ header {
   background: var(--seg-track);
   border-radius: 999px;
   overflow: hidden;
-  overflow: clip;
 }
 
 .seg-mask {
-  /* clip – kontener nieprzewijalny: fokus na opcji nie może przesunąć treści obok transformacji */
   overflow: hidden;
-  overflow: clip;
   border-radius: 999px;
   /* własna warstwa nad wskaźnikiem – mask-image tworzy kontekst nakładania, więc z-index musi być tutaj */
   position: relative;
@@ -346,13 +343,6 @@ header {
 }
 .seg.is-ready .seg-indicator {
   visibility: visible;
-}
-/* Pomiar po zmianie rozmiaru i pierwsze ułożenie – bez animacji */
-.seg.is-instant .seg-items,
-.seg.is-instant .seg-indicator,
-.seg.is-instant .seg-paddle,
-.seg.is-instant .chip {
-  transition: none !important;
 }
 
 .chip {
@@ -441,12 +431,23 @@ header {
   }
 }
 
+/* clip – kontener nieprzewijalny: fokus na opcji nie może przesunąć treści obok transformacji
+   (bez wsparcia clip zostaje hidden, a segmented-control.js cofa przewinięcie) */
+@supports (overflow: clip) {
+  .seg-platter,
+  .seg-mask {
+    overflow: clip;
+  }
+}
+
+/* Na końcu bloku: pomiar po zmianie rozmiaru, pierwsze ułożenie i ograniczony ruch – bez animacji.
+   Specyficzność 0-3-0 i późniejsza pozycja wygrywają z regułami strzałek i wybranej opcji. */
+.seg.is-instant :is(.seg-items, .seg-indicator, .seg-paddle, .chip) {
+  transition: none;
+}
 @media (prefers-reduced-motion: reduce) {
-  .seg-items,
-  .seg-indicator,
-  .chip,
-  .seg-paddle {
-    transition: none !important;
+  .seg.is-ready :is(.seg-items, .seg-indicator, .seg-paddle, .chip) {
+    transition: none;
   }
 }
 
@@ -464,9 +465,8 @@ header {
 
 .section-title {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
+  flex-direction: column;
+  gap: 2px;
   margin: 18px 0 10px 0;
 }
 
@@ -482,8 +482,7 @@ header {
   color: var(--muted);
   font-size: 12px;
   line-height: 1.35;
-  text-align: right;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 
 .grid {
@@ -556,6 +555,9 @@ header {
 .cam-modal.show-hint .cam-modal-hint {
   opacity: 1;
   transform: translate(-50%, 0);
+}
+@media (min-aspect-ratio: 4/3) {
+  .cam-modal-hint { bottom: auto; top: 16px; }
 }
 .frame iframe {
   position: absolute;
@@ -797,16 +799,6 @@ header {
   white-space: nowrap;
 }
 
-.tag {
-  pointer-events: none;
-  color: #fff;
-  font-size: 11px;
-  background: rgba(0, 0, 0, .25);
-  border: 1px solid rgba(255, 255, 255, .14);
-  border-radius: 999px;
-  padding: 6px 9px;
-  white-space: nowrap;
-}
 
 /* Responsive */
 @media (max-width: 768px) {
@@ -936,6 +928,11 @@ html:has(.cam-modal[open]) {
   left: 12px;
 }
 
+/* Na ekranach dotykowych kamerę zmienia się przesunięciem palca – strzałki tylko zasłaniałyby obraz */
+@media (hover: none) and (pointer: coarse) {
+  .cam-modal-nav { display: none; }
+}
+
 .cam-modal-next {
   right: 12px;
 }
@@ -959,18 +956,58 @@ html:has(.cam-modal[open]) {
   height: 100%;
 }
 
-.cam-modal-label {
+/* Nazwa i pozycja kamery: na pionowym ekranie pod obrazem, na poziomym – na dole obrazu */
+.cam-modal-meta {
   position: absolute;
-  bottom: 0;
   left: 0;
   right: 0;
-  padding: 10px 16px;
-  color: rgba(255, 255, 255, .95);
-  font-size: 14px;
-  font-weight: 600;
-  text-align: center;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, .6);
-  background: linear-gradient(to top, rgba(0, 0, 0, .6), transparent);
-  pointer-events: none;
+  top: calc(50% + min(50dvh, 100vw * 9 / 32) + 14px);
   z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  color: rgba(255, 255, 255, .95);
+  text-align: center;
+  pointer-events: none;
+}
+@media (min-aspect-ratio: 4/3) {
+  .cam-modal-meta {
+    top: auto;
+    bottom: calc(50% - min(50dvh, 100vw * 9 / 32));
+    padding: 24px 16px 10px;
+    background: linear-gradient(to top, rgba(0, 0, 0, .6), transparent);
+    text-shadow: 0 1px 6px rgba(0, 0, 0, .6);
+  }
+}
+
+.cam-modal-label {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.cam-modal-pos {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, .65);
+}
+
+.cam-modal-dots {
+  display: flex;
+  gap: 6px;
+}
+.cam-modal-dots[hidden] { display: none; }
+.cam-modal-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .3);
+  transition: background .2s ease, transform .2s ease;
+}
+.cam-modal-dots i.is-active {
+  background: #fff;
+  transform: scale(1.3);
 }

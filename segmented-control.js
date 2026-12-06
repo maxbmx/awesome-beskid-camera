@@ -9,6 +9,7 @@
 //
 // Jak u Apple: lista nie przewija się gestem ani kółkiem. Wybrana opcja jest centrowana, a przy krańcach
 // lista dosuwa się do brzegu. Strzałki wybierają poprzednią/następną opcję i znikają, gdy lista dojdzie do brzegu.
+// biome-ignore lint/correctness/noUnusedVariables: klasa globalna, tworzona w app.js
 class ScrollableSegmentedControl {
   constructor(root, { onSelect } = {}) {
     this.root = root;

@@ -162,7 +162,8 @@ const visibleCams = page => page.evaluate(() => [...document.querySelectorAll('.
 
   await test('szybkie wielokrotne kliknięcia i zmiana w trakcie animacji kończą się spójnym stanem', async () => {
     const { ctx, page } = await open(phone);
-    for (const v of ['maly', 'bielsko', 'zywiecki', 'szczyrk']) { await pick(page, `.chip[data-region="${v}"]`); await page.waitForTimeout(60); }
+    // Kliknięcia w konkretne przyciski co 60 ms, w trakcie trwającej animacji (bez trafiania w ruchomy cel)
+    for (const v of ['maly', 'bielsko', 'zywiecki', 'szczyrk']) { await page.evaluate(v => document.querySelector(`.chip[data-region="${v}"]`).click(), v); await page.waitForTimeout(60); }
     await settle(page);
     const s = await seg(page, 'region');
     assert.equal(s.value, 'szczyrk');
@@ -292,6 +293,25 @@ const visibleCams = page => page.evaluate(() => [...document.querySelectorAll('.
     assert.equal(s.value, 'x19');
     assert.ok(Math.abs(s.offset - s.max) < 1);
     assert.equal(s.next, false);
+    await ctx.close();
+  });
+
+  await test('ulubione na start: wybrane „Ulubione” i „Całe Beskidy”, bez błędów', async () => {
+    const { ctx, page } = await open(phone);
+    const id = await page.evaluate(() => document.querySelector('.cam-item').dataset.id);
+    await page.evaluate(id => {
+      localStorage.setItem('abc:favorites:v1', JSON.stringify([id]));
+      localStorage.setItem('abc:filters:v1', JSON.stringify({ filter: 'snow', region: 'maly' }));
+    }, id);
+    const page2 = await ctx.newPage();
+    page2.on('pageerror', e => errors.push(e.message));
+    await page2.goto(URL, { waitUntil: 'domcontentloaded' }); await page2.waitForSelector('.seg.is-ready');
+    await settle(page2);
+    const f = await seg(page2, 'filter'), r = await seg(page2, 'region');
+    assert.equal(f.value, 'fav');
+    assert.equal(r.value, 'all');
+    assert.ok(placed(f) && Math.abs(f.indLeft - f.itemLeft) < 1);
+    assert.equal(await visibleCams(page2), 1);
     await ctx.close();
   });
 
