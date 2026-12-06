@@ -149,7 +149,25 @@ const syncFavButtons = () => {
     const isFav = favorites.has(id);
     btn.setAttribute('aria-pressed', isFav ? 'true' : 'false');
     btn.setAttribute('aria-label', `${isFav ? 'Usuń z ulubionych' : 'Dodaj do ulubionych'}: ${el.dataset.name || ''}`);
-  });
+  });  syncModalFav();
+};
+// Gwiazdka w podglądzie pokazuje stan kamery, którą właśnie widać
+function syncModalFav() {
+  const btn = document.querySelector('.cam-modal-fav');
+  const card = items[currentModalIndex];
+  if (!btn || !card) return;
+  const isFav = favorites.has(card.dataset.id);
+  btn.setAttribute('aria-pressed', isFav ? 'true' : 'false');
+  btn.setAttribute('aria-label', isFav ? 'Usuń z ulubionych' : 'Dodaj do ulubionych');
+}
+const toggleFav = (card) => {
+  const id = card?.dataset?.id;
+  if (!id) return;
+  if (favorites.has(id)) favorites.delete(id);
+  else favorites.add(id);
+  saveFavs(favorites);
+  syncFavButtons();
+  applyFilters();
 };
 
 const getCameraUrl = card => card.querySelector('iframe').dataset.src;
@@ -165,6 +183,7 @@ function updateModalContent(index) {
   camModal.classList.toggle('is-interactive', cat === 'weather');
   currentModalIndex = index;
   updateModalPosition();
+  syncModalFav();
 }
 
 // Pozycja w podglądzie: „3 / 24” spośród kamer widocznych po filtrze, a przy krótszej liście także kropki
@@ -412,16 +431,18 @@ async function slideStep(dir, fromX = 0) {
 
 document.addEventListener('click', (e) => {
   if (e.target.closest?.('.fav-btn')) {
-    const btn = e.target.closest('.fav-btn');
-    const card = btn.closest('.cam-item');
-    const id = card?.dataset?.id;
-    if (id) {
-      if (favorites.has(id)) favorites.delete(id);
-      else favorites.add(id);
-      saveFavs(favorites);
-      syncFavButtons();
-      applyFilters();
-    }
+    toggleFav(e.target.closest('.cam-item'));
+    return;
+  }
+  if (e.target.closest?.('.cam-modal-fav')) {
+    const card = items[currentModalIndex];
+    toggleFav(card);
+    updateModalPosition();
+    showToast(favorites.has(card?.dataset?.id) ? 'Dodano do ulubionych' : 'Usunięto z ulubionych');
+    return;
+  }
+  if (e.target.closest?.('.cam-modal-share')) {
+    shareCamera(items[currentModalIndex]);
     return;
   }
   if (e.target.closest?.('.cam-item')) {
@@ -687,18 +708,23 @@ const shareData = {
 };
 
 const toast = document.getElementById('toast');
+let toastTimer = 0;
 const showToast = (message) => {
+  // Otwarty <dialog> leży nad całą stroną, więc komunikat musi trafić do jego wnętrza
+  const host = isModalOpen() ? camModal : document.body;
+  if (toast.parentElement !== host) host.append(toast);
   toast.textContent = message;
   toast.classList.add('show');
-  setTimeout(() => {
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
     toast.classList.remove('show');
   }, 3000);
 };
 
-const shareApp = async () => {
+const shareLink = async (data) => {
   if (navigator.share) {
     try {
-      await navigator.share(shareData);
+      await navigator.share(data);
       showToast('Udostępniono!');
       return;
     } catch (err) {
@@ -707,11 +733,21 @@ const shareApp = async () => {
     }
   }
   try {
-    await navigator.clipboard.writeText(location.href);
+    await navigator.clipboard.writeText(data.url);
     showToast('Link skopiowany do schowka!');
   } catch (_) {
     showToast('Nie udało się skopiować linku');
   }
+};
+const shareApp = () => shareLink(shareData);
+// Link prowadzi prosto do podglądu tej kamery (#kamera-…)
+const shareCamera = (card) => {
+  if (!card) return;
+  shareLink({
+    title: `${card.dataset.name} – kamera na żywo`,
+    text: `${card.dataset.name}: podgląd na żywo w Awesome Beskid Camera`,
+    url: shareData.url + camHash(card)
+  });
 };
 
 document.querySelector('.share-btn').addEventListener('click', shareApp);
