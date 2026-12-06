@@ -46,7 +46,6 @@ const items = CAMERAS.map(cam => {
   frame.classList.toggle('frame-scaled', !!cam.scaled);
   card.querySelector('.frame-click-mask').setAttribute('aria-label', `Otwórz podgląd: ${cam.name}`);
   card.querySelector('.label').textContent = cam.name;
-  card.querySelector('.tag').textContent = TAGS[cam.cat];
   document.querySelector(`.grid[data-cat="${cam.cat}"]`).append(card);
   return card;
 });
@@ -165,6 +164,28 @@ function updateModalContent(index) {
   // Mapy i wykresy pogody przewija się palcem, więc nad nimi nie łapiemy gestów
   camModal.classList.toggle('is-interactive', cat === 'weather');
   currentModalIndex = index;
+  updateModalPosition();
+}
+
+// Pozycja w podglądzie: „3 / 24” spośród kamer widocznych po filtrze, a przy krótszej liście także kropki
+const camModalCount = camModal.querySelector('.cam-modal-count');
+const camModalDots = camModal.querySelector('.cam-modal-dots');
+const MAX_DOTS = 15;
+function modalSequence() {
+  const visible = items.filter(card => card.style.display !== 'none');
+  return visible.length && visible.includes(items[currentModalIndex]) ? visible : items;
+}
+function updateModalPosition() {
+  const seq = modalSequence();
+  const pos = seq.indexOf(items[currentModalIndex]);
+  camModalCount.textContent = `${pos + 1} / ${seq.length}`;
+  const showDots = seq.length > 1 && seq.length <= MAX_DOTS;
+  camModalDots.hidden = !showDots;
+  if (!showDots) return;
+  if (camModalDots.childElementCount !== seq.length) {
+    camModalDots.replaceChildren(...seq.map(() => document.createElement('i')));
+  }
+  [...camModalDots.children].forEach((dot, i) => dot.classList.toggle('is-active', i === pos));
 }
 
 // Każda kamera ma własny adres (#kamera-szyndzielnia-polana). Otwarcie podglądu dodaje wpis
@@ -569,6 +590,14 @@ try {
   if (chip) { setActiveChip(chips, chip); activeFilter = saved.filter; }
   if (regionChip) { setActiveChip(regionChips, regionChip); activeRegion = saved.region; }
 } catch (_) {}
+// Kto ma ulubione kamery, zaczyna od nich (po wejściu z linku do kamery – bez zmian).
+// Filtr miejsca wraca wtedy do „Całe Beskidy”, żeby nie ukryć części ulubionych.
+if (favorites.size && indexFromHash() === -1) {
+  setActiveChip(chips, chips.find(ch => ch.dataset.filter === 'fav'));
+  setActiveChip(regionChips, regionChips.find(ch => ch.dataset.region === 'all'));
+  activeFilter = 'fav';
+  activeRegion = 'all';
+}
 q.addEventListener('focus', () => {
   document.querySelector('.searchbar').scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
