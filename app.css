@@ -768,7 +768,8 @@ html:has(.cam-modal[open]) {
 }
 
 .cam-modal-close,
-.cam-modal-nav {
+.cam-modal-nav,
+.cam-modal-btn {
   position: absolute;
   z-index: 10;
   width: 48px;
@@ -785,18 +786,21 @@ html:has(.cam-modal[open]) {
 }
 
 .cam-modal-close:hover,
-.cam-modal-nav:hover {
+.cam-modal-nav:hover,
+.cam-modal-btn:hover {
   background: rgba(255, 255, 255, .22);
 }
 
 .cam-modal-close:focus-visible,
-.cam-modal-nav:focus-visible {
+.cam-modal-nav:focus-visible,
+.cam-modal-btn:focus-visible {
   outline: none;
   box-shadow: 0 0 0 3px rgba(255, 255, 255, .4);
 }
 
 .cam-modal-close svg,
-.cam-modal-nav svg {
+.cam-modal-nav svg,
+.cam-modal-btn svg {
   width: 24px;
   height: 24px;
 }
@@ -804,6 +808,32 @@ html:has(.cam-modal[open]) {
 .cam-modal-close {
   top: 12px;
   right: 12px;
+}
+
+/* Udostępnij i gwiazdka obok przycisku zamknięcia */
+.cam-modal-actions {
+  position: absolute;
+  top: 12px;
+  right: 72px;
+  z-index: 10;
+  display: flex;
+  gap: 12px;
+}
+.cam-modal-btn:active {
+  transform: scale(.94);
+}
+.cam-modal-actions .cam-modal-btn {
+  position: static;
+}
+.cam-modal-fav svg {
+  fill: transparent;
+  stroke: currentColor;
+  stroke-width: 2;
+  transition: fill .2s ease, stroke .2s ease;
+}
+.cam-modal-fav[aria-pressed="true"] svg {
+  fill: #fbbf24;
+  stroke: #fbbf24;
 }
 
 .cam-modal-nav {
