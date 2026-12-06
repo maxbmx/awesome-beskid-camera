@@ -13,6 +13,7 @@ const CACHE_ASSETS = [
   './icon-512.png',
   './icon-maskable-512.png',
   './app.css',
+  './segmented-control.js',
   './app.js'
 ];
 

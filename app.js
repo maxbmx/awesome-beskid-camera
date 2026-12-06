@@ -578,44 +578,29 @@ window.addEventListener('popstate', () => {
 
 // Ostatnio wybrana kategoria i miejsce wracają przy następnym wejściu
 const FILTERS_KEY = 'abc:filters:v1';
-const setActiveChip = (group, ch) => group.forEach(x => {
-  x.classList.toggle('active', x === ch);
-  x.setAttribute('aria-pressed', x === ch ? 'true' : 'false');
-});
 const saveFilters = () => {
   try { localStorage.setItem(FILTERS_KEY, JSON.stringify({ filter: activeFilter, region: activeRegion })); } catch (_) {}
 };
-chips.forEach(ch => {
-  ch.addEventListener('click', () => {
-    setActiveChip(chips, ch);
-    activeFilter = ch.dataset.filter;
-    saveFilters();
-    applyFilters();
-  });
+// Kategoria i miejsce: dwa niezależne segmenty (segmented-control.js)
+const filterControl = new ScrollableSegmentedControl(document.querySelector('[data-seg="filter"]'), {
+  onSelect: ch => { activeFilter = ch.dataset.filter; saveFilters(); applyFilters(); }
 });
-regionChips.forEach(ch => {
-  ch.addEventListener('click', () => {
-    setActiveChip(regionChips, ch);
-    activeRegion = ch.dataset.region;
-    // Na telefonie wiersz przewija się w bok – dosuń wybrane miejsce, żeby było widać je w całości
-    ch.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-    saveFilters();
-    applyFilters();
-  });
+const regionControl = new ScrollableSegmentedControl(document.querySelector('[data-seg="region"]'), {
+  onSelect: ch => { activeRegion = ch.dataset.region; saveFilters(); applyFilters(); }
 });
 try {
   const saved = JSON.parse(localStorage.getItem(FILTERS_KEY) || '{}');
   // „Ulubione” bez żadnej ulubionej kamery pokazałyby pustą stronę – wtedy zostaje „Wszystkie”
   const chip = saved.filter === 'fav' && !favorites.size ? null : chips.find(ch => ch.dataset.filter === saved.filter);
   const regionChip = regionChips.find(ch => ch.dataset.region === saved.region);
-  if (chip) { setActiveChip(chips, chip); activeFilter = saved.filter; }
-  if (regionChip) { setActiveChip(regionChips, regionChip); activeRegion = saved.region; }
+  if (chip) { filterControl.select(chip, { animate: false }); activeFilter = saved.filter; }
+  if (regionChip) { regionControl.select(regionChip, { animate: false }); activeRegion = saved.region; }
 } catch (_) {}
 // Kto ma ulubione kamery, zaczyna od nich (po wejściu z linku do kamery – bez zmian).
 // Filtr miejsca wraca wtedy do „Całe Beskidy”, żeby nie ukryć części ulubionych.
 if (favorites.size && indexFromHash() === -1) {
-  setActiveChip(chips, chips.find(ch => ch.dataset.filter === 'fav'));
-  setActiveChip(regionChips, regionChips.find(ch => ch.dataset.region === 'all'));
+  filterControl.select(chips.find(ch => ch.dataset.filter === 'fav'), { animate: false });
+  regionControl.select(regionChips.find(ch => ch.dataset.region === 'all'), { animate: false });
   activeFilter = 'fav';
   activeRegion = 'all';
 }
