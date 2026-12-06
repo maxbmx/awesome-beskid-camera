@@ -60,6 +60,7 @@
 }
     </script>
     <link rel="stylesheet" href="app.css">
+    <script src="segmented-control.js" defer></script>
     <script src="app.js" defer></script>
   </head>
   <body>
@@ -88,31 +89,39 @@
           <path d="M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z" stroke="currentColor" stroke-width="2" />
           <path d="M16.5 16.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
         </svg><input id="q" type="search" placeholder="Szukaj: Skrzyczne, Szyndzielnia, Miziowa..." autocomplete="off" /></div>
-      <div class="seg">
-        <button type="button" class="seg-arrow seg-prev" aria-label="Przewiń w lewo" tabindex="-1" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m15 6-6 6 6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        <div class="chips" role="group" aria-label="Filtry">
+      <div class="seg" data-seg="filter">
+        <div class="seg-platter">
+          <div class="seg-mask">
+            <div class="seg-items" role="radiogroup" aria-label="Kategoria">
+              <button type="button" class="chip active" role="radio" aria-checked="true" tabindex="0" data-filter="all">Wszystkie</button>
+              <button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-filter="fav">Ulubione</button>
+              <button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-filter="bike">Bike</button>
+              <button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-filter="snow">Snow</button>
+              <button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-filter="weather">Pogoda</button>
+            </div>
+          </div>
           <span class="seg-indicator" aria-hidden="true"></span>
-          <button type="button" class="chip active" data-filter="all" aria-pressed="true">Wszystkie</button>
-          <button type="button" class="chip" data-filter="fav" aria-pressed="false">Ulubione</button>
-          <button type="button" class="chip" data-filter="bike" aria-pressed="false">Bike</button>
-          <button type="button" class="chip" data-filter="snow" aria-pressed="false">Snow</button>
-          <button type="button" class="chip" data-filter="weather" aria-pressed="false">Pogoda</button>
+          <button type="button" class="seg-paddle seg-prev" tabindex="-1" aria-label="Poprzednia kategoria"><svg width="7" height="12" viewBox="0 0 7 12" aria-hidden="true"><path d="M5.8 1 1.2 6l4.6 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button type="button" class="seg-paddle seg-next" tabindex="-1" aria-label="Następna kategoria"><svg width="7" height="12" viewBox="0 0 7 12" aria-hidden="true"><path d="m1.2 1 4.6 5-4.6 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         </div>
-        <button type="button" class="seg-arrow seg-next" aria-label="Przewiń w prawo" tabindex="-1" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
       <!-- Filtr miejsca: łączy się z kategorią powyżej; kafle pogody nie mają miejsca i są widoczne zawsze -->
-      <div class="seg seg-region">
-        <button type="button" class="seg-arrow seg-prev" aria-label="Przewiń w lewo" tabindex="-1" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m15 6-6 6 6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        <div class="chips" role="group" aria-label="Miejsce">
+      <div class="seg" data-seg="region">
+        <div class="seg-platter">
+          <div class="seg-mask">
+            <div class="seg-items" role="radiogroup" aria-label="Miejsce">
+              <button type="button" class="chip active" role="radio" aria-checked="true" tabindex="0" data-region="all">Całe Beskidy</button>
+              <button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-region="bielsko">Bielsko-Biała</button>
+              <button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-region="szczyrk">Szczyrk</button>
+              <button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-region="wisla">Wisła i Ustroń</button>
+              <button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-region="zywiecki">Żywiecki</button>
+              <button type="button" class="chip" role="radio" aria-checked="false" tabindex="-1" data-region="maly">Beskid Mały</button>
+            </div>
+          </div>
           <span class="seg-indicator" aria-hidden="true"></span>
-          <button type="button" class="chip active" data-region="all" aria-pressed="true">Całe Beskidy</button>
-          <button type="button" class="chip" data-region="bielsko" aria-pressed="false">Bielsko-Biała</button>
-          <button type="button" class="chip" data-region="szczyrk" aria-pressed="false">Szczyrk</button>
-          <button type="button" class="chip" data-region="wisla" aria-pressed="false">Wisła i Ustroń</button>
-          <button type="button" class="chip" data-region="zywiecki" aria-pressed="false">Żywiecki</button>
-          <button type="button" class="chip" data-region="maly" aria-pressed="false">Beskid Mały</button>
+          <button type="button" class="seg-paddle seg-prev" tabindex="-1" aria-label="Poprzednie miejsce"><svg width="7" height="12" viewBox="0 0 7 12" aria-hidden="true"><path d="M5.8 1 1.2 6l4.6 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button type="button" class="seg-paddle seg-next" tabindex="-1" aria-label="Następne miejsce"><svg width="7" height="12" viewBox="0 0 7 12" aria-hidden="true"><path d="m1.2 1 4.6 5-4.6 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         </div>
-        <button type="button" class="seg-arrow seg-next" aria-label="Przewiń w prawo" tabindex="-1" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
     </section>
     <main class="container">

@@ -19,6 +19,8 @@
   --chip-bg-active: #171717;
   --chip-text-active: #fafafa;
   --seg-track: #ececee;
+  --seg-paddle: rgba(10, 10, 10, .56);
+  --seg-paddle-hover: rgba(10, 10, 10, .8);
   --footer-bg: #fff;
   --footer-text: #737373;
 }
@@ -40,6 +42,8 @@
     --chip-bg-active: #e5e5e5;
     --chip-text-active: #171717;
     --seg-track: #1f1f1f;
+    --seg-paddle: rgba(250, 250, 250, .56);
+    --seg-paddle-hover: rgba(250, 250, 250, .85);
     --footer-bg: #0a0a0a;
     --footer-text: #a1a1a1;
   }
@@ -276,143 +280,173 @@ header {
   appearance: none;
 }
 
-/* Filtry jako segmenty w stylu Apple: jasna „szyna”, ciemna pigułka wybranej opcji
-   przesuwa się płynnie, a gdy opcje się nie mieszczą – wiersz przewija się w bok strzałkami */
+/* ScrollableSegmentedControl (segmented-control.js) – wzorowany na tabnav z apple.com:
+   kapsuła z wypełnieniem 4 px, opcje 36 px o naturalnej szerokości, wskaźnik i lista animowane
+   razem (0,32 s ease-out), strzałki 36 px nad krańcami, maska wygasza treść tylko pod widoczną strzałką. */
 .seg {
-  position: relative;
-  display: flex;
-  align-items: center;
-  width: fit-content;
-  max-width: 100%;
+  --seg-pad: 4px;
+  --seg-ease: .32s ease-out;
   margin-top: 14px;
-  padding: 4px;
-  background: var(--seg-track);
-  border-radius: 999px;
 }
-.seg-region {
-  margin-top: 10px;
+.seg + .seg {
+  margin-top: 8px;
 }
 
-.chips {
+/* Kapsuła ma szerokość treści, a gdy treść się nie mieści – całą dostępną szerokość */
+.seg-platter {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  padding: var(--seg-pad);
+  background: var(--seg-track);
+  border-radius: 999px;
+  overflow: hidden;
+  overflow: clip;
+}
+
+.seg-mask {
+  /* clip – kontener nieprzewijalny: fokus na opcji nie może przesunąć treści obok transformacji */
+  overflow: hidden;
+  overflow: clip;
+  border-radius: 999px;
+  /* własna warstwa nad wskaźnikiem – mask-image tworzy kontekst nakładania, więc z-index musi być tutaj */
+  position: relative;
+  z-index: 1;
+}
+.seg.can-prev .seg-mask {
+  -webkit-mask-image: linear-gradient(90deg, transparent 36px, #000 58px);
+  mask-image: linear-gradient(90deg, transparent 36px, #000 58px);
+}
+.seg.can-next .seg-mask {
+  -webkit-mask-image: linear-gradient(270deg, transparent 36px, #000 58px);
+  mask-image: linear-gradient(270deg, transparent 36px, #000 58px);
+}
+.seg.can-prev.can-next .seg-mask {
+  -webkit-mask-image: linear-gradient(90deg, transparent 36px, #000 58px, #000 calc(100% - 58px), transparent calc(100% - 36px));
+  mask-image: linear-gradient(90deg, transparent 36px, #000 58px, #000 calc(100% - 58px), transparent calc(100% - 36px));
+}
+
+.seg-items {
   position: relative;
   display: flex;
-  gap: 2px;
-  min-width: 0;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-  scroll-behavior: smooth;
-  border-radius: 999px;
-}
-.chips::-webkit-scrollbar {
-  display: none;
-}
-/* Wygaszenie krawędzi, za którymi są jeszcze opcje */
-.seg.can-prev .chips {
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 28px);
-  mask-image: linear-gradient(to right, transparent, #000 28px);
-}
-.seg.can-next .chips {
-  -webkit-mask-image: linear-gradient(to left, transparent, #000 28px);
-  mask-image: linear-gradient(to left, transparent, #000 28px);
-}
-.seg.can-prev.can-next .chips {
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent);
-  mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+  width: max-content;
+  transition: transform var(--seg-ease);
 }
 
 .seg-indicator {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
+  top: var(--seg-pad);
+  bottom: var(--seg-pad);
+  left: var(--seg-pad);
   width: 0;
   border-radius: 999px;
   background: var(--chip-bg-active);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, .18);
-  transition: transform .35s cubic-bezier(.3, .7, .2, 1), width .35s cubic-bezier(.3, .7, .2, 1);
-  pointer-events: none;
+  transition: transform var(--seg-ease), width var(--seg-ease);
+  visibility: hidden;
 }
-.seg-indicator.no-anim {
-  transition: none;
+.seg.is-ready .seg-indicator {
+  visibility: visible;
 }
-
-.seg-arrow {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--text);
-  cursor: pointer;
-  transition: opacity .15s ease, background-color .15s ease;
-}
-.seg-arrow[hidden] {
-  display: none;
-}
-.seg-arrow:hover:not(:disabled) {
-  background: var(--nav-hover);
-}
-.seg-arrow:disabled {
-  opacity: .3;
-  cursor: default;
+/* Pomiar po zmianie rozmiaru i pierwsze ułożenie – bez animacji */
+.seg.is-instant .seg-items,
+.seg.is-instant .seg-indicator,
+.seg.is-instant .seg-paddle,
+.seg.is-instant .chip {
+  transition: none !important;
 }
 
 .chip {
   flex: none;
-  position: relative;
-  z-index: 1;
+  display: flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 16px;
   border: 0;
+  border-radius: 999px;
   background: transparent;
   color: var(--chip-text);
-  border-radius: 999px;
-  padding: 8px 15px;
+  opacity: .8;
   cursor: pointer;
   user-select: none;
   white-space: nowrap;
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
-  line-height: 1.25;
-  transition: color .25s ease, opacity .15s ease;
+  -webkit-tap-highlight-color: transparent;
+  transition: color .12s ease-out, opacity .1s ease-in-out;
 }
-.chip:not(.active):hover {
-  opacity: .65;
+@media (hover: hover) {
+  .chip:hover {
+    opacity: 1;
+  }
 }
-/* Pole dotyku min. 44 px bez zmiany wyglądu (32 + 2×6) */
-.chip::after {
-  content: "";
-  position: absolute;
-  inset: -6px 0;
-}
-.chip:focus-visible {
-  outline: 2px solid var(--text);
-  outline-offset: -2px;
-}
+/* Tekst wybranej opcji zmienia kolor, gdy wskaźnik jest już w połowie drogi */
 .chip.active {
   color: var(--chip-text-active);
+  opacity: 1;
+  transition: color .16s ease-in .16s, opacity .1s ease-in-out;
 }
-/* Zanim skrypt ustawi pigułkę (lub bez JS) – tło na samym przycisku */
-.seg:not(.ready) .chip.active {
+/* Bez skryptu (lub przed jego startem) – tło na samym przycisku */
+.seg:not(.is-ready) .chip.active {
   background: var(--chip-bg-active);
 }
+.chip:focus {
+  outline: none;
+}
+/* Obrys fokusu z klawiatury na wskaźniku – poza maską, więc nigdy nie jest ucięty */
+.seg:has(.chip:focus-visible) .seg-indicator {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+@supports not selector(:has(*)) {
+  .chip:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: -2px;
+  }
+}
 
-@media (max-width: 480px) {
-  .chip {
-    padding: 8px 11px;
+.seg-paddle {
+  position: absolute;
+  z-index: 2;
+  top: var(--seg-pad);
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--seg-paddle);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  /* pojawienie: szybko, po 40 ms; zniknięcie: po 200 ms, żeby nie mrugała przy szybkich zmianach */
+  transition: color .1s ease-in-out, opacity .08s ease-out .04s, visibility .08s step-start .04s;
+}
+.seg-prev {
+  left: var(--seg-pad);
+}
+.seg-next {
+  right: var(--seg-pad);
+}
+.seg:not(.can-prev) .seg-prev,
+.seg:not(.can-next) .seg-next {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .08s ease-out .2s, visibility .08s step-end .2s;
+}
+@media (hover: hover) {
+  .seg-paddle:hover {
+    color: var(--seg-paddle-hover);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .seg-items,
   .seg-indicator,
-  .chips {
-    transition: none;
-    scroll-behavior: auto;
+  .chip,
+  .seg-paddle {
+    transition: none !important;
   }
 }
 

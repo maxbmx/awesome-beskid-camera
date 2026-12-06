@@ -1,7 +1,7 @@
 // Strategia: wszystkie pliki z tej domeny najpierw z sieci, offline – kopia z pamięci podręcznej.
 // Dzięki temu HTML, CSS i JS zawsze pochodzą z tego samego wydania.
 // Nowa wersja workera przejmuje stronę od razu (skipWaiting + clients.claim).
-const CACHE_NAME = 'v10';
+const CACHE_NAME = 'v11';
 const CACHE_ASSETS = [
   './',
   './manifest.json',
@@ -13,6 +13,7 @@ const CACHE_ASSETS = [
   './icon-512.png',
   './icon-maskable-512.png',
   './app.css',
+  './segmented-control.js',
   './app.js'
 ];
 

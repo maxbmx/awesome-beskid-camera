@@ -536,85 +536,24 @@ window.addEventListener('popstate', () => {
 
 // Ostatnio wybrana kategoria i miejsce wracają przy następnym wejściu
 const FILTERS_KEY = 'abc:filters:v1';
-// Segmenty filtrów: ciemna pigułka jedzie pod wybraną opcję, a wiersz, który się nie mieści,
-// przewija się palcem lub strzałkami i sam dosuwa wybraną opcję na środek
-const segs = [...document.querySelectorAll('.seg')].map(el => {
-  const track = el.querySelector('.chips');
-  const indicator = el.querySelector('.seg-indicator');
-  const prev = el.querySelector('.seg-prev');
-  const next = el.querySelector('.seg-next');
-  const seg = {
-    el, track,
-    place(animate = true) {
-      const ch = track.querySelector('.chip.active');
-      if (!ch) return;
-      indicator.classList.toggle('no-anim', !animate);
-      indicator.style.width = ch.offsetWidth + 'px';
-      indicator.style.transform = `translateX(${ch.offsetLeft}px)`;
-      el.classList.add('ready');
-    },
-    reveal(smooth = true) {
-      const ch = track.querySelector('.chip.active');
-      if (!ch || track.scrollWidth <= track.clientWidth) return;
-      const left = ch.offsetLeft - (track.clientWidth - ch.offsetWidth) / 2;
-      track.scrollTo({ left: Math.max(0, left), behavior: smooth ? 'smooth' : 'instant' });
-    },
-    arrows() {
-      const overflow = track.scrollWidth > track.clientWidth + 1;
-      const atStart = track.scrollLeft <= 1;
-      const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 1;
-      prev.hidden = next.hidden = !overflow;
-      prev.disabled = atStart;
-      next.disabled = atEnd;
-      el.classList.toggle('can-prev', overflow && !atStart);
-      el.classList.toggle('can-next', overflow && !atEnd);
-    }
-  };
-  const page = dir => track.scrollBy({ left: dir * track.clientWidth * 0.7, behavior: 'smooth' });
-  prev.addEventListener('click', () => page(-1));
-  next.addEventListener('click', () => page(1));
-  track.addEventListener('scroll', () => seg.arrows(), { passive: true });
-  return seg;
-});
-const refreshSegs = () => segs.forEach(seg => { seg.arrows(); seg.place(false); seg.reveal(false); seg.arrows(); });
-window.addEventListener('resize', refreshSegs);
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(refreshSegs);
-const setActiveChip = (group, ch) => {
-  group.forEach(x => {
-    x.classList.toggle('active', x === ch);
-    x.setAttribute('aria-pressed', x === ch ? 'true' : 'false');
-  });
-  const seg = segs.find(s => s.track.contains(ch));
-  if (seg) { seg.place(seg.el.classList.contains('ready')); seg.reveal(); }
-};
 const saveFilters = () => {
   try { localStorage.setItem(FILTERS_KEY, JSON.stringify({ filter: activeFilter, region: activeRegion })); } catch (_) {}
 };
-chips.forEach(ch => {
-  ch.addEventListener('click', () => {
-    setActiveChip(chips, ch);
-    activeFilter = ch.dataset.filter;
-    saveFilters();
-    applyFilters();
-  });
+// Kategoria i miejsce: dwa niezależne segmenty (segmented-control.js)
+const filterControl = new ScrollableSegmentedControl(document.querySelector('[data-seg="filter"]'), {
+  onSelect: ch => { activeFilter = ch.dataset.filter; saveFilters(); applyFilters(); }
 });
-regionChips.forEach(ch => {
-  ch.addEventListener('click', () => {
-    setActiveChip(regionChips, ch);
-    activeRegion = ch.dataset.region;
-    saveFilters();
-    applyFilters();
-  });
+const regionControl = new ScrollableSegmentedControl(document.querySelector('[data-seg="region"]'), {
+  onSelect: ch => { activeRegion = ch.dataset.region; saveFilters(); applyFilters(); }
 });
 try {
   const saved = JSON.parse(localStorage.getItem(FILTERS_KEY) || '{}');
   // „Ulubione” bez żadnej ulubionej kamery pokazałyby pustą stronę – wtedy zostaje „Wszystkie”
   const chip = saved.filter === 'fav' && !favorites.size ? null : chips.find(ch => ch.dataset.filter === saved.filter);
   const regionChip = regionChips.find(ch => ch.dataset.region === saved.region);
-  if (chip) { setActiveChip(chips, chip); activeFilter = saved.filter; }
-  if (regionChip) { setActiveChip(regionChips, regionChip); activeRegion = saved.region; }
+  if (chip) { filterControl.select(chip, { animate: false }); activeFilter = saved.filter; }
+  if (regionChip) { regionControl.select(regionChip, { animate: false }); activeRegion = saved.region; }
 } catch (_) {}
-refreshSegs();
 q.addEventListener('focus', () => {
   document.querySelector('.searchbar').scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
