@@ -185,7 +185,7 @@ function updateModalPosition() {
   if (camModalDots.childElementCount !== seq.length) {
     camModalDots.replaceChildren(...seq.map(() => document.createElement('i')));
   }
-  [...camModalDots.children].forEach((dot, i) => dot.classList.toggle('is-active', i === pos));
+  [...camModalDots.children].forEach((dot, i) => { dot.classList.toggle('is-active', i === pos); });
 }
 
 // Każda kamera ma własny adres (#kamera-szyndzielnia-polana). Otwarcie podglądu dodaje wpis
@@ -297,7 +297,7 @@ async function slideStep(dir, fromX = 0) {
       { duration: Math.max(90, 200 * (1 - Math.abs(fromX) / w)), easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' }
     ).finished;
     stepModal(dir);
-    camModalWrap.getAnimations().forEach(a => a.cancel());
+    camModalWrap.getAnimations().forEach(a => { a.cancel(); });
     camModalWrap.style.translate = '';
     camModalWrap.style.opacity = '';
     await camModalWrap.animate(
@@ -307,7 +307,7 @@ async function slideStep(dir, fromX = 0) {
   } catch (_) {
     // animację przerwało zamknięcie podglądu
   } finally {
-    camModalWrap.getAnimations().forEach(a => a.cancel());
+    camModalWrap.getAnimations().forEach(a => { a.cancel(); });
     camModalWrap.style.translate = '';
     camModalWrap.style.opacity = '';
     slideBusy = false;
