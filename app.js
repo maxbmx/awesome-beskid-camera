@@ -1,31 +1,32 @@
 // Lista kamer: z niej powstają kafle i lista dla wyszukiwarek (JSON-LD). Dodanie kamery to jedna linia.
 // region '' = kafel dotyczy całych Beskidów; scaled = strona rysowana w rozmiarze desktopowym i pomniejszana.
+// alt = wysokość kamery w m n.p.m.; włącza znacznik inwersji na kafelku (bez alt znacznika nie ma).
 const CAMERAS = [
-  { cat: 'bike', region: 'bielsko', name: 'Szyndzielnia – Schronisko', src: 'https://imageserver.webcamera.pl/umiesc/szyndzielnia' },
-  { cat: 'bike', region: 'bielsko', name: 'Szyndzielnia – Polana', src: 'https://embed.widoki.tv/?camera=szyndzielnia' },
-  { cat: 'bike', region: 'bielsko', name: 'Szyndzielnia – Wieża ZIAD Tower', src: 'https://kamery.euro-lan.pl:8080/stream/stream.html?src=kamera1&mode=webrtc,mse,hls,mjpeg&autoplay=true&muted=true' },
+  { cat: 'bike', region: 'bielsko', name: 'Szyndzielnia – Schronisko', alt: 1001, src: 'https://imageserver.webcamera.pl/umiesc/szyndzielnia' },
+  { cat: 'bike', region: 'bielsko', name: 'Szyndzielnia – Polana', alt: 1000, src: 'https://embed.widoki.tv/?camera=szyndzielnia' },
+  { cat: 'bike', region: 'bielsko', name: 'Szyndzielnia – Wieża ZIAD Tower', alt: 1020, src: 'https://kamery.euro-lan.pl:8080/stream/stream.html?src=kamera1&mode=webrtc,mse,hls,mjpeg&autoplay=true&muted=true' },
   { cat: 'bike', region: 'bielsko', name: 'Szyndzielnia – Kolej linowa', src: 'https://kamery.euro-lan.pl:8080/stream/stream.html?src=kamera3&mode=webrtc,mse,hls,mjpeg&autoplay=true&muted=true' },
-  { cat: 'bike', region: 'bielsko', name: 'Magurka Wilkowicka', src: 'https://streaming.ovh/Magurka/embed.html' },
+  { cat: 'bike', region: 'bielsko', name: 'Magurka Wilkowicka', alt: 909, src: 'https://streaming.ovh/Magurka/embed.html' },
   { cat: 'bike', region: 'szczyrk', name: 'Szczyrk – Gondola SMR', src: 'https://imageserver.webcamera.pl/umiesc/szczyrk-gondola' },
   { cat: 'bike', region: 'wisla', name: 'Wisła – Skolnity Ski&Bike', src: 'https://imageserver.webcamera.pl/umiesc/skolnity-2' },
   { cat: 'bike', region: 'wisla', name: 'Wisła – Skolnity, wieża widokowa', src: 'https://imageserver.webcamera.pl/umiesc/skolnity-wieza-widokowa' },
   { cat: 'bike', region: 'wisla', name: 'Czantoria – kolej', src: 'https://imageserver.webcamera.pl/umiesc/czantoria3' },
-  { cat: 'bike', region: 'maly', name: 'Góra Żar – kolej PKL', src: 'https://imageserver.webcamera.pl/umiesc/gorazar' },
-  { cat: 'bike', region: 'maly', name: 'Góra Żar – panorama', src: 'https://imageserver.webcamera.pl/umiesc/gorazar2' },
-  { cat: 'snow', region: 'bielsko', name: 'Dębowiec – górna stacja', src: 'https://stream.bbosir.bielsko.pl:8888/stok_gorna/' },
-  { cat: 'snow', region: 'bielsko', name: 'Dębowiec – dolna stacja', src: 'https://stream.bbosir.bielsko.pl:8888/stok_dolna/' },
+  { cat: 'bike', region: 'maly', name: 'Góra Żar – kolej PKL', alt: 761, src: 'https://imageserver.webcamera.pl/umiesc/gorazar' },
+  { cat: 'bike', region: 'maly', name: 'Góra Żar – panorama', alt: 761, src: 'https://imageserver.webcamera.pl/umiesc/gorazar2' },
+  { cat: 'snow', region: 'bielsko', name: 'Dębowiec – górna stacja', alt: 686, src: 'https://stream.bbosir.bielsko.pl:8888/stok_gorna/' },
+  { cat: 'snow', region: 'bielsko', name: 'Dębowiec – dolna stacja', alt: 400, src: 'https://stream.bbosir.bielsko.pl:8888/stok_dolna/' },
   { cat: 'snow', region: 'szczyrk', name: 'Skrzyczne – FIS', src: 'https://imageserver.webcamera.pl/umiesc/cos-szczyrk-jaworzyna' },
-  { cat: 'snow', region: 'szczyrk', name: 'Skrzyczne – szczyt', src: 'https://imageserver.webcamera.pl/umiesc/cos-szczyrk' },
-  { cat: 'snow', region: 'szczyrk', name: 'Małe Skrzyczne – Hala Skrzeczeńska', src: 'https://imageserver.webcamera.pl/umiesc/szczyrk-hala-skrzyczenska-2' },
+  { cat: 'snow', region: 'szczyrk', name: 'Skrzyczne – szczyt', alt: 1257, src: 'https://imageserver.webcamera.pl/umiesc/cos-szczyrk' },
+  { cat: 'snow', region: 'szczyrk', name: 'Małe Skrzyczne – Hala Skrzeczeńska', alt: 1150, src: 'https://imageserver.webcamera.pl/umiesc/szczyrk-hala-skrzyczenska-2' },
   { cat: 'snow', region: 'szczyrk', name: 'Solisko', src: 'https://imageserver.webcamera.pl/umiesc/szczyrk-solisko' },
   { cat: 'snow', region: 'szczyrk', name: 'Szczyrk – Zbójnicka Kopa', src: 'https://imageserver.webcamera.pl/umiesc/szczyrk-zbojnicka-kopa' },
   { cat: 'snow', region: 'szczyrk', name: 'Szczyrk – Beskid Sport Arena', src: 'https://imageserver.webcamera.pl/umiesc/beskidsport' },
-  { cat: 'snow', region: 'zywiecki', name: 'Pilsko – Miziowa', src: 'https://video.itcom.pl/korbielow1/embed.html' },
-  { cat: 'snow', region: 'zywiecki', name: 'Zawoja – Mosorny Groń', src: 'https://imageserver.webcamera.pl/umiesc/zawoja' },
+  { cat: 'snow', region: 'zywiecki', name: 'Pilsko – Miziowa', alt: 1274, src: 'https://video.itcom.pl/korbielow1/embed.html' },
+  { cat: 'snow', region: 'zywiecki', name: 'Zawoja – Mosorny Groń', alt: 1046, src: 'https://imageserver.webcamera.pl/umiesc/zawoja' },
   { cat: 'snow', region: 'wisla', name: 'Klepki', src: 'https://polineo.pl:5443/LiveApp/play.html?name=Q8aJqj0p7sUXGep15093231011287407' },
   { cat: 'snow', region: 'wisla', name: 'Wisła – Cieńków', src: 'https://imageserver.webcamera.pl/umiesc/wisla-cienkow' },
   { cat: 'snow', region: 'wisla', name: 'Istebna – Złoty Groń', src: 'https://imageserver.webcamera.pl/umiesc/zlotygron' },
-  { cat: 'snow', region: 'szczyrk', name: 'Biały Krzyż', src: 'https://imageserver.webcamera.pl/umiesc/bialy-krzyz' },
+  { cat: 'snow', region: 'szczyrk', name: 'Biały Krzyż', alt: 930, src: 'https://imageserver.webcamera.pl/umiesc/bialy-krzyz' },
   { cat: 'snow', region: 'zywiecki', name: 'Zwardoń Ski', src: 'https://imageserver.webcamera.pl/umiesc/zwardon-ski' },
   { cat: 'snow', region: 'maly', name: 'Rzyki – Czarny Groń', src: 'https://imageserver.webcamera.pl/umiesc/czarnygron-stok2' },
   { cat: 'snow', region: 'wisla', name: 'Czantoria', src: 'https://player.webcamera.pl/czantoria_cam_2321a8' },
@@ -647,6 +648,166 @@ applyFilters();
   // PWA otwarta długo w tle: po powrocie odśwież, jeśli dane są starsze niż godzina
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') loadWeather();
+  });
+})();
+
+// Znacznik inwersji (Open-Meteo, bez klucza). Dla każdego regionu pobieramy profil pionowy
+// z poziomów ciśnienia (temperatura, wilgotność, wysokość geopotencjalna) i porównujemy
+// temperaturę na wysokości kamery z temperaturą w dolinie. Samo temperature_2m na wysokości
+// kamery się nie nadaje: Open-Meteo przelicza je ze stałym gradientem, więc inwersji nie pokaże.
+const INV_LEVELS = [1000, 975, 950, 925, 900, 850, 800, 700];
+// Punkt odniesienia w dolinie dla regionu: współrzędne i wysokość (m n.p.m.).
+const INV_VALLEYS = {
+  bielsko: { lat: 49.82, lon: 19.04, alt: 330 },
+  szczyrk: { lat: 49.72, lon: 19.03, alt: 500 },
+  wisla: { lat: 49.65, lon: 18.86, alt: 430 },
+  maly: { lat: 49.78, lon: 19.20, alt: 350 },
+  zywiecki: { lat: 49.62, lon: 19.42, alt: 450 }
+};
+const INV_MIN_DT = 1; // od tylu stopni „cieplej w górach” uznajemy za inwersję
+const INV_MOIST_RH = 93; // wilgotność, od której warstwę traktujemy jak chmurę/mgłę
+
+// Profil: punkty { z, t, rh } posortowane rosnąco po wysokości. Zwraca wartość pola w wysokości z.
+function invInterp(profile, z, key) {
+  if (!profile.length || z < profile[0].z || z > profile[profile.length - 1].z) return null;
+  for (let i = 1; i < profile.length; i++) {
+    const a = profile[i - 1];
+    const b = profile[i];
+    if (z <= b.z) return b.z === a.z ? a[key] : a[key] + ((b[key] - a[key]) * (z - a.z)) / (b.z - a.z);
+  }
+  return null;
+}
+
+// Wynik: null (brak znacznika) albo { kind: 'cloud' | 'above' | 'warm', dT, tValley, tCam, top }.
+function invClassify(profile, valleyAlt, camAlt) {
+  const tValley = invInterp(profile, valleyAlt, 't');
+  const tCam = invInterp(profile, camAlt, 't');
+  const rhCam = invInterp(profile, camAlt, 'rh');
+  if (tValley == null || tCam == null || rhCam == null) return null;
+  const dT = tCam - tValley;
+  const base = { dT, tValley, tCam, top: null };
+  if (rhCam >= INV_MOIST_RH) return { ...base, kind: 'cloud' };
+  if (dT < INV_MIN_DT) return null;
+  // Wilgotna warstwa od dna doliny w górę = morze chmur / mgła w dolinie; jej górna granica to „top”.
+  const low = profile.filter(p => p.z >= valleyAlt - 1 && p.z <= camAlt);
+  if (low.length && low[0].rh >= INV_MOIST_RH) {
+    let top = low[0].z;
+    for (const p of low) {
+      if (p.rh < INV_MOIST_RH) break;
+      top = p.z;
+    }
+    if (top < camAlt) return { ...base, kind: 'above', top };
+  }
+  return { ...base, kind: 'warm' };
+}
+
+// Z odpowiedzi Open-Meteo dla jednego punktu buduje profil dla godziny o indeksie h.
+// Dno profilu to temperatura 2 m przeliczona przez Open-Meteo na wysokość doliny (parametr elevation).
+function invProfile(loc, h, valleyAlt) {
+  const H = loc && loc.hourly;
+  if (!H) return [];
+  const ok = v => typeof v === 'number' && isFinite(v);
+  const pts = [];
+  const t2 = H.temperature_2m?.[h];
+  const rh2 = H.relative_humidity_2m?.[h];
+  if (ok(t2) && ok(rh2)) pts.push({ z: valleyAlt, t: t2, rh: rh2 });
+  for (const l of INV_LEVELS) {
+    const z = H[`geopotential_height_${l}hPa`]?.[h];
+    const t = H[`temperature_${l}hPa`]?.[h];
+    const rh = H[`relative_humidity_${l}hPa`]?.[h];
+    // Poziomy pod terenem doliny model ekstrapoluje – pomijamy je
+    if (ok(z) && ok(t) && ok(rh) && z > valleyAlt + 30) pts.push({ z, t, rh });
+  }
+  return pts.sort((a, b) => a.z - b.z);
+}
+
+(() => {
+  if (!window.fetch) return;
+  const regions = Object.keys(INV_VALLEYS).filter(r => CAMERAS.some(c => c.region === r && c.alt));
+  if (!regions.length) return;
+  const INV_KEY = 'abc:inv:v1';
+  const INV_TTL = 60 * 60 * 1000;
+  const vars = ['temperature_2m', 'relative_humidity_2m'];
+  for (const l of INV_LEVELS) vars.push(`temperature_${l}hPa`, `relative_humidity_${l}hPa`, `geopotential_height_${l}hPa`);
+  const v = regions.map(r => INV_VALLEYS[r]);
+  const URL_INV = 'https://api.open-meteo.com/v1/forecast'
+    + `?latitude=${v.map(x => x.lat).join(',')}&longitude=${v.map(x => x.lon).join(',')}`
+    + `&elevation=${v.map(x => x.alt).join(',')}`
+    + `&hourly=${vars.join(',')}&past_hours=1&forecast_hours=3&timezone=Europe%2FWarsaw`;
+  const fmt = n => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(Math.round(n))}°`;
+  const deg = n => `${Math.round(n)}°`.replace('-', '−');
+  const LABEL = {
+    above: r => `Nad chmurami · +${Math.round(r.dT)}°`,
+    cloud: () => 'W chmurze',
+    warm: r => `Cieplej w górach ${fmt(r.dT)}`
+  };
+  const detail = (r, valleyAlt, camAlt) => {
+    const s = `Dolina (${valleyAlt} m) ${deg(r.tValley)} · kamera (${camAlt} m) ${deg(r.tCam)}`;
+    if (r.kind === 'above') return `Inwersja: ${s}. Chmury lub mgła do ok. ${Math.round(r.top / 50) * 50} m n.p.m.`;
+    if (r.kind === 'cloud') return `Kamera prawdopodobnie w chmurze lub mgle. ${s}`;
+    return `Inwersja: ${s}`;
+  };
+  const readCache = () => { try { return JSON.parse(localStorage.getItem(INV_KEY) || 'null'); } catch (_) { return null; } };
+  const writeCache = data => { try { localStorage.setItem(INV_KEY, JSON.stringify({ t: Date.now(), data })); } catch (_) {} };
+
+  // Indeks bieżącej godziny w czasie lokalnym (Open-Meteo zwraca „YYYY-MM-DDTHH:00”)
+  const hourIndex = times => {
+    const d = new Date();
+    const p = n => String(n).padStart(2, '0');
+    const key = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:00`;
+    return Array.isArray(times) ? times.indexOf(key) : -1;
+  };
+
+  function render(data) {
+    const locs = Array.isArray(data) ? data : [data];
+    if (locs.length !== regions.length) return false;
+    let any = false;
+    CAMERAS.forEach((cam, i) => {
+      const badge = items[i]?.querySelector('.inv-badge');
+      if (!badge) return;
+      const ri = regions.indexOf(cam.region);
+      let res = null;
+      if (cam.alt && ri !== -1) {
+        const loc = locs[ri];
+        const h = hourIndex(loc?.hourly?.time);
+        const valleyAlt = INV_VALLEYS[cam.region].alt;
+        if (h !== -1) {
+          res = invClassify(invProfile(loc, h, valleyAlt), valleyAlt, cam.alt);
+          if (res) {
+            badge.textContent = LABEL[res.kind](res);
+            badge.title = detail(res, valleyAlt, cam.alt);
+            badge.dataset.kind = res.kind;
+          }
+        }
+        any = any || h !== -1;
+      }
+      badge.hidden = !res;
+    });
+    return any;
+  }
+
+  let loading = false;
+  async function load() {
+    if (loading) return;
+    const cached = readCache();
+    const shown = !!(cached && render(cached.data));
+    if (shown && Date.now() - cached.t < INV_TTL) return;
+    loading = true;
+    try {
+      const res = await fetch(URL_INV, { cache: 'no-store' });
+      if (!res.ok) throw new Error(String(res.status));
+      const data = await res.json();
+      if (render(data)) writeCache(data);
+    } catch (_) {
+      // Bez danych nie pokazujemy nic – znacznik to dodatek, a nie stan strony
+    } finally {
+      loading = false;
+    }
+  }
+
+  load();
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') load();
   });
 })();
 

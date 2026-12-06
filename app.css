@@ -696,6 +696,31 @@ header {
   white-space: nowrap;
 }
 
+/* Znacznik inwersji: lewy dolny róg kafla, tekst zamiast samego koloru */
+.inv-badge {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 2;
+  pointer-events: none;
+  max-width: calc(100% - 24px);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  background: rgba(0, 0, 0, .55);
+  border: 1px solid rgba(255, 255, 255, .22);
+  border-radius: 999px;
+  padding: 6px 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.inv-badge[hidden] { display: none; }
+.inv-badge[data-kind="above"] { background: rgba(3, 105, 161, .78); }
+.inv-badge[data-kind="warm"] { background: rgba(180, 83, 9, .78); }
+.inv-badge[data-kind="cloud"] { background: rgba(82, 82, 82, .78); }
+
 /* Responsive */
 @media (max-width: 768px) {
   .grid {
