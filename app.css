@@ -18,6 +18,9 @@
   --chip-text: #0a0a0a;
   --chip-bg-active: #171717;
   --chip-text-active: #fafafa;
+  --seg-track: #ececee;
+  --seg-paddle: rgba(10, 10, 10, .56);
+  --seg-paddle-hover: rgba(10, 10, 10, .8);
   --footer-bg: #fff;
   --footer-text: #737373;
 }
@@ -38,6 +41,9 @@
     --chip-text: #fafafa;
     --chip-bg-active: #e5e5e5;
     --chip-text-active: #171717;
+    --seg-track: #1f1f1f;
+    --seg-paddle: rgba(250, 250, 250, .56);
+    --seg-paddle-hover: rgba(250, 250, 250, .85);
     --footer-bg: #0a0a0a;
     --footer-text: #a1a1a1;
   }
@@ -274,83 +280,183 @@ header {
   appearance: none;
 }
 
-.chips {
+/* ScrollableSegmentedControl (segmented-control.js) – wzorowany na tabnav z apple.com:
+   kapsuła z wypełnieniem 4 px, opcje 36 px o naturalnej szerokości, wskaźnik i lista animowane
+   razem (0,32 s ease-out), strzałki 36 px nad krańcami, maska wygasza treść tylko pod widoczną strzałką. */
+.seg {
+  --seg-pad: 4px;
+  --seg-ease: .32s ease-out;
   margin-top: 14px;
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
 }
-
-/* Miejsca: na telefonie jeden wiersz przewijany w bok, żeby nie spychać kamer w dół */
-.chips-region {
+.seg + .seg {
   margin-top: 8px;
 }
-.chips-region .chip {
-  flex: none;
+
+/* Kapsuła ma szerokość treści, a gdy treść się nie mieści – całą dostępną szerokość */
+.seg-platter {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  padding: var(--seg-pad);
+  background: var(--seg-track);
+  border-radius: 999px;
+  overflow: hidden;
 }
-/* Pierwszy wiersz chipów zaraz pod wyszukiwarką */
-.searchbar + .chips-region {
-  margin-top: 14px;
+
+.seg-mask {
+  overflow: hidden;
+  border-radius: 999px;
+  /* własna warstwa nad wskaźnikiem – mask-image tworzy kontekst nakładania, więc z-index musi być tutaj */
+  position: relative;
+  z-index: 1;
 }
-/* Strzałka kierunku na aktywnym sortowaniu; czytniki ekranu dostają kierunek z aria-label grupy */
-.chips-sort .chip.active::before {
-  content: "↓" / "";
-  margin-right: 4px;
+.seg.can-prev .seg-mask {
+  -webkit-mask-image: linear-gradient(90deg, transparent 36px, #000 58px);
+  mask-image: linear-gradient(90deg, transparent 36px, #000 58px);
 }
-.chips-sort[data-dir="desc"] .chip.active::before {
-  content: "↑" / "";
+.seg.can-next .seg-mask {
+  -webkit-mask-image: linear-gradient(270deg, transparent 36px, #000 58px);
+  mask-image: linear-gradient(270deg, transparent 36px, #000 58px);
 }
-@media (max-width: 768px) {
-  .chips-region {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    margin: 0 -16px;
-    padding: 8px 16px; /* miejsce na powiększone pole dotyku i obrys fokusu */
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-  }
-  .chips-region::-webkit-scrollbar {
-    display: none;
-  }
-  .searchbar + .chips-region {
-    margin-top: 6px; /* + 8 px paddingu = 14 px */
-  }
+.seg.can-prev.can-next .seg-mask {
+  -webkit-mask-image: linear-gradient(90deg, transparent 36px, #000 58px, #000 calc(100% - 58px), transparent calc(100% - 36px));
+  mask-image: linear-gradient(90deg, transparent 36px, #000 58px, #000 calc(100% - 58px), transparent calc(100% - 36px));
+}
+
+.seg-items {
+  position: relative;
+  display: flex;
+  width: max-content;
+  transition: transform var(--seg-ease);
+}
+
+.seg-indicator {
+  position: absolute;
+  top: var(--seg-pad);
+  bottom: var(--seg-pad);
+  left: var(--seg-pad);
+  width: 0;
+  border-radius: 999px;
+  background: var(--chip-bg-active);
+  transition: transform var(--seg-ease), width var(--seg-ease);
+  visibility: hidden;
+}
+.seg.is-ready .seg-indicator {
+  visibility: visible;
 }
 
 .chip {
-  border: 1px solid var(--border);
-  background: var(--chip-bg);
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
   color: var(--chip-text);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow);
-  padding: 7px 12px;
+  opacity: .8;
   cursor: pointer;
   user-select: none;
-  position: relative;
+  white-space: nowrap;
   font: inherit;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 500;
-  line-height: 1.3;
-  transition: background-color .15s ease;
+  -webkit-tap-highlight-color: transparent;
+  transition: color .12s ease-out, opacity .1s ease-in-out;
 }
-.chip:not(.active):hover {
-  background: var(--nav-hover);
+@media (hover: hover) {
+  .chip:hover {
+    opacity: 1;
+  }
 }
-/* Pole dotyku min. 44 px bez zmiany wyglądu */
-.chip::after {
-  content: "";
-  position: absolute;
-  inset: -8px -5px; /* liczone od wnętrza ramki 1px: 30 + 16 = 46 px */
+/* Tekst wybranej opcji zmienia kolor, gdy wskaźnik jest już w połowie drogi */
+.chip.active {
+  color: var(--chip-text-active);
+  opacity: 1;
+  transition: color .16s ease-in .16s, opacity .1s ease-in-out;
 }
-.chip:focus-visible {
+/* Strzałka kierunku na wybranym sortowaniu; czytniki ekranu dostają kierunek z aria-label grupy */
+[data-seg="sort"] .chip.active::before {
+  content: "↓" / "";
+  margin-right: 4px;
+}
+[data-seg="sort"][data-dir="desc"] .chip.active::before {
+  content: "↑" / "";
+}
+/* Bez skryptu (lub przed jego startem) – tło na samym przycisku */
+.seg:not(.is-ready) .chip.active {
+  background: var(--chip-bg-active);
+}
+.chip:focus {
+  outline: none;
+}
+/* Obrys fokusu z klawiatury na wskaźniku – poza maską, więc nigdy nie jest ucięty */
+.seg:has(.chip:focus-visible) .seg-indicator {
   outline: 2px solid var(--text);
   outline-offset: 2px;
 }
+@supports not selector(:has(*)) {
+  .chip:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: -2px;
+  }
+}
 
-.chip.active {
-  background: var(--chip-bg-active);
-  border-color: var(--chip-bg-active);
-  color: var(--chip-text-active);
+.seg-paddle {
+  position: absolute;
+  z-index: 2;
+  top: var(--seg-pad);
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--seg-paddle);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  /* pojawienie: szybko, po 40 ms; zniknięcie: po 200 ms, żeby nie mrugała przy szybkich zmianach */
+  transition: color .1s ease-in-out, opacity .08s ease-out .04s, visibility .08s step-start .04s;
+}
+.seg-prev {
+  left: var(--seg-pad);
+}
+.seg-next {
+  right: var(--seg-pad);
+}
+.seg:not(.can-prev) .seg-prev,
+.seg:not(.can-next) .seg-next {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .08s ease-out .2s, visibility .08s step-end .2s;
+}
+@media (hover: hover) {
+  .seg-paddle:hover {
+    color: var(--seg-paddle-hover);
+  }
+}
+
+/* clip – kontener nieprzewijalny: fokus na opcji nie może przesunąć treści obok transformacji
+   (bez wsparcia clip zostaje hidden, a segmented-control.js cofa przewinięcie) */
+@supports (overflow: clip) {
+  .seg-platter,
+  .seg-mask {
+    overflow: clip;
+  }
+}
+
+/* Na końcu bloku: pomiar po zmianie rozmiaru, pierwsze ułożenie i ograniczony ruch – bez animacji.
+   Specyficzność 0-3-0 i późniejsza pozycja wygrywają z regułami strzałek i wybranej opcji. */
+.seg.is-instant :is(.seg-items, .seg-indicator, .seg-paddle, .chip) {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .seg.is-ready :is(.seg-items, .seg-indicator, .seg-paddle, .chip) {
+    transition: none;
+  }
 }
 
 .container {
@@ -367,9 +473,8 @@ header {
 
 .section-title {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
+  flex-direction: column;
+  gap: 2px;
   margin: 18px 0 10px 0;
 }
 
@@ -385,8 +490,7 @@ header {
   color: var(--muted);
   font-size: 12px;
   line-height: 1.35;
-  text-align: right;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 
 .grid {
@@ -422,6 +526,46 @@ header {
   min-height: 0;
   background: #0a0a0a;
   overflow: hidden;
+}
+
+/* Warstwa łapiąca gesty nad ramką – tylko na ekranach dotykowych */
+.cam-modal-swipe {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: none;
+  touch-action: none;
+}
+@media (pointer: coarse) {
+  .cam-modal-swipe { display: block; }
+}
+.cam-modal-swipe.is-pass,
+.cam-modal.is-interactive .cam-modal-swipe {
+  display: none;
+}
+
+.cam-modal-hint {
+  position: absolute;
+  left: 50%;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  transform: translate(-50%, 8px);
+  z-index: 10;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .14);
+  color: #fff;
+  font-size: 14px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .3s ease, transform .3s ease;
+}
+.cam-modal.show-hint .cam-modal-hint {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+@media (min-aspect-ratio: 4/3) {
+  .cam-modal-hint { bottom: auto; top: 16px; }
 }
 .frame iframe {
   position: absolute;
@@ -667,16 +811,6 @@ header {
   white-space: nowrap;
 }
 
-.tag {
-  pointer-events: none;
-  color: #fff;
-  font-size: 11px;
-  background: rgba(0, 0, 0, .25);
-  border: 1px solid rgba(255, 255, 255, .14);
-  border-radius: 999px;
-  padding: 6px 9px;
-  white-space: nowrap;
-}
 
 /* Responsive */
 @media (max-width: 768px) {
@@ -746,7 +880,11 @@ footer {
   margin: 0;
   padding: 0;
   border: 0;
-  background: rgba(0, 0, 0, .85);
+  background: rgba(0, 0, 0, calc(.85 * var(--modal-fade, 1)));
+  touch-action: none;
+  overscroll-behavior: contain;
+  -webkit-user-select: none;
+  user-select: none;
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   overflow: hidden;
@@ -757,7 +895,8 @@ html:has(.cam-modal[open]) {
 }
 
 .cam-modal-close,
-.cam-modal-nav {
+.cam-modal-nav,
+.cam-modal-btn {
   position: absolute;
   z-index: 10;
   width: 48px;
@@ -774,18 +913,21 @@ html:has(.cam-modal[open]) {
 }
 
 .cam-modal-close:hover,
-.cam-modal-nav:hover {
+.cam-modal-nav:hover,
+.cam-modal-btn:hover {
   background: rgba(255, 255, 255, .22);
 }
 
 .cam-modal-close:focus-visible,
-.cam-modal-nav:focus-visible {
+.cam-modal-nav:focus-visible,
+.cam-modal-btn:focus-visible {
   outline: none;
   box-shadow: 0 0 0 3px rgba(255, 255, 255, .4);
 }
 
 .cam-modal-close svg,
-.cam-modal-nav svg {
+.cam-modal-nav svg,
+.cam-modal-btn svg {
   width: 24px;
   height: 24px;
 }
@@ -795,6 +937,32 @@ html:has(.cam-modal[open]) {
   right: 12px;
 }
 
+/* Udostępnij i gwiazdka obok przycisku zamknięcia */
+.cam-modal-actions {
+  position: absolute;
+  top: 12px;
+  right: 72px;
+  z-index: 10;
+  display: flex;
+  gap: 12px;
+}
+.cam-modal-btn:active {
+  transform: scale(.94);
+}
+.cam-modal-actions .cam-modal-btn {
+  position: static;
+}
+.cam-modal-fav svg {
+  fill: transparent;
+  stroke: currentColor;
+  stroke-width: 2;
+  transition: fill .2s ease, stroke .2s ease;
+}
+.cam-modal-fav[aria-pressed="true"] svg {
+  fill: #fbbf24;
+  stroke: #fbbf24;
+}
+
 .cam-modal-nav {
   top: 50%;
   transform: translateY(-50%);
@@ -802,6 +970,11 @@ html:has(.cam-modal[open]) {
 
 .cam-modal-prev {
   left: 12px;
+}
+
+/* Na ekranach dotykowych kamerę zmienia się przesunięciem palca – strzałki tylko zasłaniałyby obraz */
+@media (hover: none) and (pointer: coarse) {
+  .cam-modal-nav { display: none; }
 }
 
 .cam-modal-next {
@@ -817,6 +990,7 @@ html:has(.cam-modal[open]) {
   height: min(100dvh, calc(100vw * 9 / 16));
   background: #0a0a0a;
   overflow: hidden;
+  will-change: translate, opacity;
 }
 
 .cam-modal-frame-wrap iframe {
@@ -826,17 +1000,58 @@ html:has(.cam-modal[open]) {
   height: 100%;
 }
 
-.cam-modal-label {
+/* Nazwa i pozycja kamery: na pionowym ekranie pod obrazem, na poziomym – na dole obrazu */
+.cam-modal-meta {
   position: absolute;
-  bottom: 0;
   left: 0;
   right: 0;
-  padding: 10px 16px;
+  top: calc(50% + min(50dvh, 100vw * 9 / 32) + 14px);
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 0 16px;
   color: rgba(255, 255, 255, .95);
-  font-size: 14px;
-  font-weight: 600;
   text-align: center;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, .6);
-  background: linear-gradient(to top, rgba(0, 0, 0, .6), transparent);
   pointer-events: none;
+}
+@media (min-aspect-ratio: 4/3) {
+  .cam-modal-meta {
+    top: auto;
+    bottom: calc(50% - min(50dvh, 100vw * 9 / 32));
+    padding: 24px 16px 10px;
+    background: linear-gradient(to top, rgba(0, 0, 0, .6), transparent);
+    text-shadow: 0 1px 6px rgba(0, 0, 0, .6);
+  }
+}
+
+.cam-modal-label {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.cam-modal-pos {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, .65);
+}
+
+.cam-modal-dots {
+  display: flex;
+  gap: 6px;
+}
+.cam-modal-dots[hidden] { display: none; }
+.cam-modal-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .3);
+  transition: background .2s ease, transform .2s ease;
+}
+.cam-modal-dots i.is-active {
+  background: #fff;
+  transform: scale(1.3);
 }
