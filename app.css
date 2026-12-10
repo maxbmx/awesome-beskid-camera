@@ -288,6 +288,18 @@ header {
 .chips-region .chip {
   flex: none;
 }
+/* Pierwszy wiersz chipów zaraz pod wyszukiwarką */
+.searchbar + .chips-region {
+  margin-top: 14px;
+}
+/* Strzałka kierunku na aktywnym sortowaniu; czytniki ekranu dostają kierunek z aria-label grupy */
+.chips-sort .chip.active::before {
+  content: "↓" / "";
+  margin-right: 4px;
+}
+.chips-sort[data-dir="desc"] .chip.active::before {
+  content: "↑" / "";
+}
 @media (max-width: 768px) {
   .chips-region {
     flex-wrap: nowrap;
@@ -299,6 +311,9 @@ header {
   }
   .chips-region::-webkit-scrollbar {
     display: none;
+  }
+  .searchbar + .chips-region {
+    margin-top: 6px; /* + 8 px paddingu = 14 px */
   }
 }
 
@@ -478,7 +493,11 @@ header {
   background: transparent;
   -webkit-tap-highlight-color: transparent;
 }
+/* Ramka focusu na całej karcie, żeby szła po jej zaokrągleniu (na samym przycisku ucinało ją overflow) */
 .frame-click-mask:focus-visible {
+  outline: none;
+}
+.card:has(.frame-click-mask:focus-visible) {
   outline: 3px solid #fbbf24;
   outline-offset: -3px;
 }
@@ -702,6 +721,8 @@ footer {
   align-items: center;
   gap: 10px;
 }
+
+.author a { color: inherit; }
 
 .fineprint {
   max-width: var(--max);

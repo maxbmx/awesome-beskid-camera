@@ -53,7 +53,8 @@
    "image": "https://maxbmx.github.io/awesome-beskid-camera/og-image.png",
    "author": {
     "@type": "Person",
-    "name": "Maksymilian Śleziak"
+    "name": "Maksymilian Śleziak",
+    "url": "https://maksymilian.sleziak.com/"
    }
   }
  ]
@@ -70,7 +71,7 @@
           <h1 class="brand-title">Awesome Beskid Camera<em> –&nbsp;Beskidy na kamerach na żywo</em></h1>
         </div>
         <div class="nav">
-          <a href="#bike">Bike</a><a href="#snow">Snow</a><a href="#weather">Pogoda</a>
+          <a href="#kamery" data-sort="bike">Bike</a><a href="#kamery" data-sort="snow">Snow</a><a href="#weather">Pogoda</a>
         </div>
         <button class="share-btn" type="button" aria-label="Udostępnij aplikację">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none">
@@ -88,33 +89,30 @@
           <path d="M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z" stroke="currentColor" stroke-width="2" />
           <path d="M16.5 16.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
         </svg><input id="q" type="search" placeholder="Szukaj: Skrzyczne, Szyndzielnia, Miziowa..." autocomplete="off" /></div>
-      <div class="chips" role="group" aria-label="Filtry">
-        <button type="button" class="chip active" data-filter="all" aria-pressed="true">Wszystkie</button>
-        <button type="button" class="chip" data-filter="fav" aria-pressed="false">Ulubione</button>
-        <button type="button" class="chip" data-filter="bike" aria-pressed="false">Bike</button>
-        <button type="button" class="chip" data-filter="snow" aria-pressed="false">Snow</button>
-        <button type="button" class="chip" data-filter="weather" aria-pressed="false">Pogoda</button>
-      </div>
-      <!-- Filtr miejsca: łączy się z kategorią powyżej; kafle pogody nie mają miejsca i są widoczne zawsze -->
+      <!-- Filtr miejsca; kafle pogody nie mają miejsca i są widoczne zawsze -->
       <div class="chips chips-region" role="group" aria-label="Miejsce">
         <button type="button" class="chip active" data-region="all" aria-pressed="true">Całe Beskidy</button>
         <button type="button" class="chip" data-region="bielsko" aria-pressed="false">Bielsko-Biała</button>
         <button type="button" class="chip" data-region="szczyrk" aria-pressed="false">Szczyrk</button>
         <button type="button" class="chip" data-region="wisla" aria-pressed="false">Wisła i Ustroń</button>
-        <button type="button" class="chip" data-region="zywiecki" aria-pressed="false">Żywiecki</button>
+        <button type="button" class="chip" data-region="zywiecki" aria-pressed="false">Beskid Żywiecki</button>
         <button type="button" class="chip" data-region="maly" aria-pressed="false">Beskid Mały</button>
+      </div>
+      <!-- Sortowanie: ponowne kliknięcie aktywnego przycisku odwraca kolejność (strzałka ↓/↑) -->
+      <div class="chips chips-region chips-sort" role="group" aria-label="Sortowanie">
+        <button type="button" class="chip active" data-sort="pop" aria-pressed="true">Popularne</button>
+        <button type="button" class="chip" data-sort="fav" aria-pressed="false">Ulubione</button>
+        <button type="button" class="chip" data-sort="az" aria-pressed="false">A–Z</button>
+        <button type="button" class="chip" data-sort="snow" aria-pressed="false">Snow</button>
+        <button type="button" class="chip" data-sort="bike" aria-pressed="false">Bike</button>
       </div>
     </section>
     <main class="container">
       <div id="empty" class="empty-state" role="status" aria-live="polite"></div>
-      <div class="section-title" id="bike">
-        <h2>Bike</h2><span>Kamery pod jazdę enduro MTB: Szyndzielnia, Magurka, Szczyrk, Wisła, Czantoria, Góra Żar</span>
+      <div class="section-title" id="kamery">
+        <h2>Kamery</h2><span>Bike oraz Ski &amp; Snowboard: Szyndzielnia, Szczyrk, Skrzyczne, Wisła, Czantoria, Pilsko, Góra Żar</span>
       </div>
-      <div class="grid" data-cat="bike"></div>
-      <div class="section-title" id="snow">
-        <h2>Ski &amp; Snowboard</h2><span>Kamery ze stoków narciarskich: Szczyrk, Skrzyczne, Pilsko, Wisła, Istebna, Zwardoń, Zawoja</span>
-      </div>
-      <div class="grid" data-cat="snow"></div>
+      <div class="grid" data-cat="cams"></div>
       <div class="section-title" id="weather">
         <h2>Pogoda</h2><span>Radar opadów i prognoza pogody dla Beskidów</span>
       </div>
@@ -131,7 +129,7 @@
     <footer>
       <div class="footer-inner">
         <div>Wszystkie prawa zastrzeżone © Awesome Beskid Camera</div>
-        <div class="author"> Autor: Maksymilian Śleziak </div>
+        <div class="author">Autor: <a href="https://maksymilian.sleziak.com/" target="_blank" rel="author noopener">Maksymilian Śleziak</a></div>
       </div>
       <div class="fineprint">
         <p>Strona została wykonana na użytek prywatny autora. Wszelkie materiały audiowizualne prezentowane na niniejszej stronie internetowej stanowią własność podmiotów trzecich będących właścicielami, administratorami lub operatorami kamer. Strona działa jako agregator osadzonych treści (embed) i nie kopiuje ani nie retransmituje strumieni poza osadzeniem.</p>

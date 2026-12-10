@@ -1,56 +1,62 @@
 // Lista kamer: z niej powstają kafle i lista dla wyszukiwarek (JSON-LD). Dodanie kamery to jedna linia.
+// Kolejność listy = sortowanie „Popularne”. Kamera może mieć kilka kategorii (cats).
 // region '' = kafel dotyczy całych Beskidów; scaled = strona rysowana w rozmiarze desktopowym i pomniejszana.
 const CAMERAS = [
-  { cat: 'bike', region: 'bielsko', name: 'Szyndzielnia – Schronisko', src: 'https://imageserver.webcamera.pl/umiesc/szyndzielnia' },
-  { cat: 'bike', region: 'bielsko', name: 'Szyndzielnia – Polana', src: 'https://embed.widoki.tv/?camera=szyndzielnia' },
-  { cat: 'bike', region: 'bielsko', name: 'Szyndzielnia – Wieża ZIAD Tower', src: 'https://kamery.euro-lan.pl:8080/stream/stream.html?src=kamera1&mode=webrtc,mse,hls,mjpeg&autoplay=true&muted=true' },
-  { cat: 'bike', region: 'bielsko', name: 'Szyndzielnia – Kolej linowa', src: 'https://kamery.euro-lan.pl:8080/stream/stream.html?src=kamera3&mode=webrtc,mse,hls,mjpeg&autoplay=true&muted=true' },
-  { cat: 'bike', region: 'bielsko', name: 'Magurka Wilkowicka', src: 'https://streaming.ovh/Magurka/embed.html' },
-  { cat: 'bike', region: 'szczyrk', name: 'Szczyrk – Gondola SMR', src: 'https://imageserver.webcamera.pl/umiesc/szczyrk-gondola' },
-  { cat: 'bike', region: 'wisla', name: 'Wisła – Skolnity Ski&Bike', src: 'https://imageserver.webcamera.pl/umiesc/skolnity-2' },
-  { cat: 'bike', region: 'wisla', name: 'Wisła – Skolnity, wieża widokowa', src: 'https://imageserver.webcamera.pl/umiesc/skolnity-wieza-widokowa' },
-  { cat: 'bike', region: 'wisla', name: 'Czantoria – kolej', src: 'https://imageserver.webcamera.pl/umiesc/czantoria3' },
-  { cat: 'bike', region: 'maly', name: 'Góra Żar – kolej PKL', src: 'https://imageserver.webcamera.pl/umiesc/gorazar' },
-  { cat: 'bike', region: 'maly', name: 'Góra Żar – panorama', src: 'https://imageserver.webcamera.pl/umiesc/gorazar2' },
-  { cat: 'snow', region: 'bielsko', name: 'Dębowiec – górna stacja', src: 'https://stream.bbosir.bielsko.pl:8888/stok_gorna/' },
-  { cat: 'snow', region: 'bielsko', name: 'Dębowiec – dolna stacja', src: 'https://stream.bbosir.bielsko.pl:8888/stok_dolna/' },
-  { cat: 'snow', region: 'szczyrk', name: 'Skrzyczne – FIS', src: 'https://imageserver.webcamera.pl/umiesc/cos-szczyrk-jaworzyna' },
-  { cat: 'snow', region: 'szczyrk', name: 'Skrzyczne – szczyt', src: 'https://imageserver.webcamera.pl/umiesc/cos-szczyrk' },
-  { cat: 'snow', region: 'szczyrk', name: 'Małe Skrzyczne – Hala Skrzeczeńska', src: 'https://imageserver.webcamera.pl/umiesc/szczyrk-hala-skrzyczenska-2' },
-  { cat: 'snow', region: 'szczyrk', name: 'Solisko', src: 'https://imageserver.webcamera.pl/umiesc/szczyrk-solisko' },
-  { cat: 'snow', region: 'szczyrk', name: 'Szczyrk – Zbójnicka Kopa', src: 'https://imageserver.webcamera.pl/umiesc/szczyrk-zbojnicka-kopa' },
-  { cat: 'snow', region: 'szczyrk', name: 'Szczyrk – Beskid Sport Arena', src: 'https://imageserver.webcamera.pl/umiesc/beskidsport' },
-  { cat: 'snow', region: 'zywiecki', name: 'Pilsko – Miziowa', src: 'https://video.itcom.pl/korbielow1/embed.html' },
-  { cat: 'snow', region: 'zywiecki', name: 'Zawoja – Mosorny Groń', src: 'https://imageserver.webcamera.pl/umiesc/zawoja' },
-  { cat: 'snow', region: 'wisla', name: 'Klepki', src: 'https://polineo.pl:5443/LiveApp/play.html?name=Q8aJqj0p7sUXGep15093231011287407' },
-  { cat: 'snow', region: 'wisla', name: 'Wisła – Cieńków', src: 'https://imageserver.webcamera.pl/umiesc/wisla-cienkow' },
-  { cat: 'snow', region: 'wisla', name: 'Istebna – Złoty Groń', src: 'https://imageserver.webcamera.pl/umiesc/zlotygron' },
-  { cat: 'snow', region: 'szczyrk', name: 'Biały Krzyż', src: 'https://imageserver.webcamera.pl/umiesc/bialy-krzyz' },
-  { cat: 'snow', region: 'zywiecki', name: 'Zwardoń Ski', src: 'https://imageserver.webcamera.pl/umiesc/zwardon-ski' },
-  { cat: 'snow', region: 'maly', name: 'Rzyki – Czarny Groń', src: 'https://imageserver.webcamera.pl/umiesc/czarnygron-stok2' },
-  { cat: 'snow', region: 'wisla', name: 'Czantoria', src: 'https://player.webcamera.pl/czantoria_cam_2321a8' },
-  { cat: 'snow', region: 'wisla', name: 'Lisia Polana', src: 'https://imageserver.webcamera.pl/umiesc/lisia-polana-ustron-kamera' },
-  { cat: 'weather', region: '', name: 'Windy', src: 'https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=default&metricTemp=default&metricWind=default&zoom=8&overlay=radar&product=ecmwf&level=surface&lat=49.873&lon=19.164' },
-  { cat: 'weather', region: '', name: 'meteo.pl, Bielsko-Biała', src: 'https://app.meteo.pl/meteogram/49.82,19.04', scaled: true },
+  { cats: ['bike'], region: 'bielsko', name: 'Bielsko-Biała – Szyndzielnia – Schronisko', src: 'https://imageserver.webcamera.pl/umiesc/szyndzielnia' },
+  { cats: ['bike'], region: 'bielsko', name: 'Bielsko-Biała – Szyndzielnia – Polana', src: 'https://embed.widoki.tv/?camera=szyndzielnia' },
+  { cats: ['bike'], region: 'bielsko', name: 'Bielsko-Biała – Szyndzielnia – Wieża ZIAD Tower', src: 'https://kamery.euro-lan.pl:8080/stream/stream.html?src=kamera1&mode=webrtc,mse,hls,mjpeg&autoplay=true&muted=true' },
+  { cats: ['bike'], region: 'bielsko', name: 'Bielsko-Biała – Szyndzielnia – Kolej linowa', src: 'https://kamery.euro-lan.pl:8080/stream/stream.html?src=kamera3&mode=webrtc,mse,hls,mjpeg&autoplay=true&muted=true' },
+  { cats: ['bike'], region: 'bielsko', name: 'Magurka Wilkowicka', src: 'https://streaming.ovh/Magurka/embed.html' },
+  { cats: ['snow'], region: 'bielsko', name: 'Dębowiec – górna stacja', src: 'https://stream.bbosir.bielsko.pl:8888/stok_gorna/' },
+  { cats: ['snow'], region: 'bielsko', name: 'Dębowiec – dolna stacja', src: 'https://stream.bbosir.bielsko.pl:8888/stok_dolna/' },
+  { cats: ['bike', 'snow'], region: 'szczyrk', name: 'Szczyrk – Gondola SMR', src: 'https://imageserver.webcamera.pl/umiesc/szczyrk-gondola' },
+  { cats: ['snow'], region: 'szczyrk', name: 'Szczyrk – Skrzyczne – FIS', src: 'https://imageserver.webcamera.pl/umiesc/cos-szczyrk-jaworzyna' },
+  { cats: ['snow'], region: 'szczyrk', name: 'Szczyrk – Skrzyczne – szczyt', src: 'https://imageserver.webcamera.pl/umiesc/cos-szczyrk' },
+  { cats: ['snow'], region: 'szczyrk', name: 'Szczyrk – Małe Skrzyczne – Hala Skrzeczeńska', src: 'https://imageserver.webcamera.pl/umiesc/szczyrk-hala-skrzyczenska-2' },
+  { cats: ['snow'], region: 'szczyrk', name: 'Szczyrk – Solisko', src: 'https://imageserver.webcamera.pl/umiesc/szczyrk-solisko' },
+  { cats: ['snow'], region: 'szczyrk', name: 'Szczyrk – Zbójnicka Kopa', src: 'https://imageserver.webcamera.pl/umiesc/szczyrk-zbojnicka-kopa' },
+  { cats: ['snow'], region: 'szczyrk', name: 'Szczyrk – Beskid Sport Arena', src: 'https://imageserver.webcamera.pl/umiesc/beskidsport' },
+  { cats: ['snow'], region: 'szczyrk', name: 'Szczyrk – Biały Krzyż', src: 'https://imageserver.webcamera.pl/umiesc/bialy-krzyz' },
+  { cats: ['bike', 'snow'], region: 'wisla', name: 'Wisła – Skolnity Ski&Bike', src: 'https://imageserver.webcamera.pl/umiesc/skolnity-2' },
+  { cats: ['bike'], region: 'wisla', name: 'Wisła – Skolnity, wieża widokowa', src: 'https://imageserver.webcamera.pl/umiesc/skolnity-wieza-widokowa' },
+  { cats: ['bike', 'snow'], region: 'wisla', name: 'Czantoria – kolej', src: 'https://imageserver.webcamera.pl/umiesc/czantoria3' },
+  { cats: ['snow'], region: 'wisla', name: 'Ustroń – Czantoria', src: 'https://player.webcamera.pl/czantoria_cam_2321a8' },
+  { cats: ['snow'], region: 'wisla', name: 'Ustroń – Lisia Polana', src: 'https://imageserver.webcamera.pl/umiesc/lisia-polana-ustron-kamera' },
+  { cats: ['snow'], region: 'wisla', name: 'Wisła – Klepki', src: 'https://polineo.pl:5443/LiveApp/play.html?name=Q8aJqj0p7sUXGep15093231011287407' },
+  { cats: ['snow'], region: 'wisla', name: 'Wisła – Cieńków', src: 'https://imageserver.webcamera.pl/umiesc/wisla-cienkow' },
+  { cats: ['snow'], region: 'wisla', name: 'Istebna – Złoty Groń', src: 'https://imageserver.webcamera.pl/umiesc/zlotygron' },
+  { cats: ['snow'], region: 'zywiecki', name: 'Korbielów – Pilsko – Miziowa', src: 'https://video.itcom.pl/korbielow1/embed.html' },
+  { cats: ['snow'], region: 'zywiecki', name: 'Zawoja – Mosorny Groń', src: 'https://imageserver.webcamera.pl/umiesc/zawoja' },
+  { cats: ['snow'], region: 'zywiecki', name: 'Zwardoń – Zwardoń Ski', src: 'https://imageserver.webcamera.pl/umiesc/zwardon-ski' },
+  { cats: ['bike', 'snow'], region: 'maly', name: 'Góra Żar – kolej PKL', src: 'https://imageserver.webcamera.pl/umiesc/gorazar' },
+  { cats: ['bike', 'snow'], region: 'maly', name: 'Góra Żar – panorama', src: 'https://imageserver.webcamera.pl/umiesc/gorazar2' },
+  { cats: ['snow'], region: 'maly', name: 'Rzyki – Czarny Groń', src: 'https://imageserver.webcamera.pl/umiesc/czarnygron-stok2' },
+  { cats: ['weather'], region: '', name: 'Windy', src: 'https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=default&metricTemp=default&metricWind=default&zoom=8&overlay=radar&product=ecmwf&level=surface&lat=49.873&lon=19.164' },
+  { cats: ['weather'], region: '', name: 'meteo.pl, Bielsko-Biała', src: 'https://app.meteo.pl/meteogram/49.82,19.04', scaled: true },
 ];
 
 const q = document.getElementById('q');
 const TAGS = { bike: 'Bike', snow: 'Snow', weather: 'Pogoda' };
+const hasCat = (card, cat) => card.dataset.cats.split(' ').includes(cat);
+// Pogoda to osobna sekcja na dole: zawsze widoczna, bez filtrów i sortowania
+const isWx = card => hasCat(card, 'weather');
+const tagText = card => card.dataset.cats.split(' ').map(c => TAGS[c]).join(' · ');
 const cardTpl = document.getElementById('card-tpl');
 const items = CAMERAS.map(cam => {
   const card = cardTpl.content.firstElementChild.cloneNode(true);
-  Object.assign(card.dataset, { cat: cam.cat, region: cam.region, name: cam.name });
+  Object.assign(card.dataset, { cats: cam.cats.join(' '), region: cam.region, name: cam.name });
   const frame = card.querySelector('iframe');
   frame.title = `Kamera: ${cam.name}`;
   frame.dataset.src = cam.src;
   frame.classList.toggle('frame-scaled', !!cam.scaled);
   card.querySelector('.frame-click-mask').setAttribute('aria-label', `Otwórz podgląd: ${cam.name}`);
   card.querySelector('.label').textContent = cam.name;
-  card.querySelector('.tag').textContent = TAGS[cam.cat];
-  document.querySelector(`.grid[data-cat="${cam.cat}"]`).append(card);
+  card.querySelector('.tag').textContent = tagText(card);
+  document.querySelector(`.grid[data-cat="${isWx(card) ? 'weather' : 'cams'}"]`).append(card);
   return card;
 });
-const chips = [...document.querySelectorAll('.chip[data-filter]')];
+const getCameraUrl = card => card.querySelector('iframe').dataset.src;
+const popRank = new Map(items.map((card, i) => [card, i]));
 const regionChips = [...document.querySelectorAll('.chip[data-region]')];
 const lazyFrames = [...document.querySelectorAll('iframe.lazy-iframe')];
 // Zmiana src istniejącej ramki dopisuje wpis do historii przeglądarki (Wstecz cofałby wewnątrz ramki).
@@ -74,7 +80,6 @@ function swapFrameSrc(frame, url) {
   return fresh;
 }
 const emptyState = document.getElementById('empty');
-let activeFilter = 'all';
 let activeRegion = 'all';
 
 const camModal = document.getElementById('cam-modal');
@@ -108,13 +113,8 @@ const slug = (s) => (s || '')
   .replace(/-+/g, '-')
   .replace(/^-|-$/g, '');
 
-const getItemId = (el, srcOverride) => {
-  const name = el.dataset.name || '';
-  const cat = el.dataset.cat || '';
-  const src = srcOverride || el.querySelector('iframe')?.dataset?.src || el.querySelector('iframe')?.getAttribute('src') || '';
-  const srcKey = src ? src.replace(/^https?:\/\//, '').slice(0, 80) : '';
-  return `${slug(cat)}:${slug(name)}:${slug(srcKey)}`;
-};
+// ID ulubionej kamery to jej adres – nie zmienia się przy zmianie nazwy ani kategorii
+const srcId = src => slug(src.replace(/^https?:\/\//, '').slice(0, 80));
 
 // Kamery webcamera.pl osadzamy bezpośrednio (bez przekierowania z player.webcamera.pl,
 // które dopisywało wpis do historii). Stare ID ulubionych przenosimy na nowe adresy.
@@ -129,18 +129,13 @@ const LEGACY_SRC = {
   'https://imageserver.webcamera.pl/umiesc/czarnygron-stok2': 'https://player.webcamera.pl/czarnygron_cam_c0df65'
 };
 let favorites = loadFavs();
-let favsMigrated = false;
-items.forEach(el => {
-  el.dataset.id = getItemId(el);
-  const oldSrc = LEGACY_SRC[el.querySelector('iframe')?.dataset?.src];
-  const oldId = oldSrc && getItemId(el, oldSrc);
-  if (oldId && favorites.has(oldId)) {
-    favorites.delete(oldId);
-    favorites.add(el.dataset.id);
-    favsMigrated = true;
-  }
-});
-if (favsMigrated) saveFavs(favorites);
+items.forEach(el => { el.dataset.id = srcId(getCameraUrl(el)); });
+{
+  // Stare ID miały postać „kategoria:nazwa:adres” – zostawiamy sam adres; stare adresy webcamera.pl zamieniamy na nowe
+  const legacy = Object.fromEntries(Object.entries(LEGACY_SRC).map(([now, old]) => [srcId(old), srcId(now)]));
+  const migrated = new Set([...favorites].map(id => { const s = String(id).split(':').pop(); return legacy[s] || s; }));
+  if ([...migrated].join() !== [...favorites].join()) saveFavs(favorites = migrated);
+}
 
 const syncFavButtons = () => {
   items.forEach(el => {
@@ -153,15 +148,13 @@ const syncFavButtons = () => {
   });
 };
 
-const getCameraUrl = card => card.querySelector('iframe').dataset.src;
-
 function updateModalContent(index) {
   const card = items[index];
   if (!card) return;
-  const { name, cat } = card.dataset;
+  const { name } = card.dataset;
   camModalIframe = swapFrameSrc(camModalIframe, getCameraUrl(card));
   camModalIframe.title = `Kamera: ${name}`;
-  camModalLabel.textContent = `${name} · ${TAGS[cat]}`;
+  camModalLabel.textContent = `${name} · ${tagText(card)}`;
   currentModalIndex = index;
 }
 
@@ -189,7 +182,9 @@ const camHash = card => '#' + camSlug(card);
 const indexFromHash = () => {
   const hash = decodeURIComponent(location.hash || '');
   if (!hash.startsWith('#kamera-')) return -1;
-  return items.findIndex(card => camHash(card) === hash);
+  const i = items.findIndex(card => camHash(card) === hash);
+  // Stare linki sprzed dopisania miejscowości do nazw: #kamera-solisko → #kamera-szczyrk-solisko
+  return i !== -1 ? i : items.findIndex(card => camHash(card).endsWith('-' + hash.slice('#kamera-'.length)));
 };
 const isModalOpen = () => camModal.open;
 let modalBaseKey = null; // wpis historii sprzed otwarcia podglądu (Navigation API)
@@ -232,9 +227,10 @@ function hideModal() {
   camModal.close();
   camModalIframe = swapFrameSrc(camModalIframe, '');
   syncTileFrames();
-  // Fokus wraca na przycisk kafla, na którym skończyło się przeglądanie
+  // Fokus wraca na przycisk kafla, na którym skończyło się przeglądanie;
+  // ramkę focusu pokazujemy tylko przy obsłudze klawiaturą
   const opener = items[currentModalIndex]?.querySelector('.frame-click-mask');
-  if (opener && opener.offsetParent !== null) opener.focus({ preventScroll: true });
+  if (opener && opener.offsetParent !== null) opener.focus({ preventScroll: true, focusVisible: lastInputKeyboard });
   currentModalIndex = -1;
 }
 
@@ -242,7 +238,7 @@ function hideModal() {
 // (gdy żadna nie jest widoczna, np. po wejściu z linku – po wszystkich)
 function stepModal(dir) {
   const isVisible = card => card.style.display !== 'none';
-  const anyVisible = items.some(isVisible);
+  const anyVisible = items.some(card => !isWx(card) && isVisible(card));
   for (let i = 1; i < items.length; i++) {
     const nextIndex = (currentModalIndex + dir * i + items.length * items.length) % items.length;
     const card = items[nextIndex];
@@ -263,6 +259,7 @@ document.addEventListener('click', (e) => {
       else favorites.add(id);
       saveFavs(favorites);
       syncFavButtons();
+      sortItems();
       applyFilters();
     }
     return;
@@ -283,7 +280,11 @@ camModal.addEventListener('cancel', (e) => {
   closeModal();
 });
 
+let lastInputKeyboard = false;
+document.addEventListener('pointerdown', () => { lastInputKeyboard = false; }, true);
+
 document.addEventListener('keydown', (e) => {
+  lastInputKeyboard = true;
   if (!isModalOpen()) return;
   if (e.key === 'ArrowLeft') stepModal(-1);
   else if (e.key === 'ArrowRight') stepModal(1);
@@ -339,10 +340,9 @@ if (scaledFrames.length && 'ResizeObserver' in window) {
 
 // Wyszukiwanie bez względu na polskie znaki: „Lysa” znajdzie „Łysa”, „szczyrk” – „Szczyrk”
 const normalize = str => (str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l');
-const EMPTY_FAV_TEXT = 'Brak ulubionych. Kliknij gwiazdkę na kamerze, aby dodać ją do ulubionych.';
 
 // Nazwy miejsc do wyszukiwania (z etykiet filtrów + dodatkowe miejscowości)
-const REGION_EXTRA = { bielsko: 'bielsko wilkowice', wisla: 'wisla ustron istebna', zywiecki: 'beskid zywiecki korbielow zawoja zwardon', maly: 'beskid maly miedzybrodzie rzyki' };
+const REGION_EXTRA = { bielsko: 'bielsko wilkowice', wisla: 'wisla ustron istebna', zywiecki: 'korbielow zawoja zwardon', maly: 'beskid maly miedzybrodzie rzyki' };
 const regionNames = {};
 regionChips.forEach(ch => {
   const key = ch.dataset.region;
@@ -355,30 +355,20 @@ function applyFilters() {
   let visibleCount = 0;
   items.forEach(el => {
     const name = normalize(el.dataset.name);
-    const cat = (el.dataset.cat || '').toLowerCase();
     const region = el.dataset.region || '';
     // Szukanie obejmuje też nazwę miejsca: „szczyrk” znajdzie Solisko, „ustroń” – Czantorię
     const okTerm = !term || name.includes(term) || (regionNames[region] || '').includes(term);
-    const isFav = favorites.has(el.dataset.id);
-    const okCat = (activeFilter === 'all') || (cat === activeFilter) || (activeFilter === 'fav' && isFav);
     // Kafle bez miejsca (pogoda) dotyczą całych Beskidów, więc filtr miejsca ich nie ukrywa
     const okRegion = activeRegion === 'all' || !region || region === activeRegion;
-    const isVisible = (okTerm && okCat && okRegion);
+    const isVisible = isWx(el) || (okTerm && okRegion);
     el.style.display = isVisible ? '' : 'none';
-    if (isVisible) visibleCount++;
+    if (isVisible && !isWx(el)) visibleCount++;
   });
   if (emptyState) {
     const showEmpty = visibleCount === 0;
-    const narrowed = activeFilter !== 'all' || activeRegion !== 'all';
-    if (term) {
-      emptyState.textContent = `Brak wyników dla „${rawTerm}”${narrowed ? ' przy wybranych filtrach' : ''}. Spróbuj innej nazwy${narrowed ? ' lub wybierz „Wszystkie” i „Całe Beskidy”' : ''}.`;
-    } else if (activeFilter === 'fav' && activeRegion === 'all') {
-      emptyState.textContent = EMPTY_FAV_TEXT;
-    } else if (activeFilter === 'fav') {
-      emptyState.textContent = 'Brak ulubionych kamer w tym miejscu. Wybierz „Całe Beskidy” lub dodaj kamerę gwiazdką.';
-    } else {
-      emptyState.textContent = 'Brak kamer z tej kategorii w wybranym miejscu. Wybierz inne miejsce lub „Wszystkie”.';
-    }
+    // Każde miejsce ma kamery, więc pusto robi się tylko przy wyszukiwaniu
+    const narrowed = activeRegion !== 'all';
+    emptyState.textContent = `Brak wyników dla „${rawTerm}”${narrowed ? ' w wybranym miejscu' : ''}. Spróbuj innej nazwy${narrowed ? ' lub wybierz „Całe Beskidy”' : ''}.`;
     emptyState.style.display = showEmpty ? 'block' : 'none';
   }
   // Ukryj nagłówek i siatkę sekcji, w której nie został żaden widoczny kafel
@@ -405,14 +395,40 @@ const setActiveChip = (group, ch) => group.forEach(x => {
   x.setAttribute('aria-pressed', x === ch ? 'true' : 'false');
 });
 const saveFilters = () => {
-  try { localStorage.setItem(FILTERS_KEY, JSON.stringify({ filter: activeFilter, region: activeRegion })); } catch (_) {}
+  try { localStorage.setItem(FILTERS_KEY, JSON.stringify({ region: activeRegion, sort: activeSort, dir: activeDir })); } catch (_) {}
 };
-chips.forEach(ch => {
+
+// Sortowanie: przy remisie (i dla pogody) decyduje kolejność z listy CAMERAS, czyli popularność
+const sortChips = [...document.querySelectorAll('.chip[data-sort]')];
+const sortGroup = document.querySelector('.chips-sort');
+let activeSort = 'pop';
+let activeDir = 1; // 1 = ↓ jak w nazwie (najpopularniejsze, ulubione, A→Z, Snow/Bike najpierw), -1 = ↑ odwrotnie
+const by = key => (a, b) => key(a) - key(b);
+const SORTS = {
+  pop: () => 0,
+  fav: by(el => !favorites.has(el.dataset.id)),
+  az: (a, b) => a.dataset.name.localeCompare(b.dataset.name, 'pl'),
+  snow: by(el => !hasCat(el, 'snow')),
+  bike: by(el => !hasCat(el, 'bike')),
+};
+function sortItems() {
+  const pop = (a, b) => popRank.get(a) - popRank.get(b);
+  items.sort((a, b) => (isWx(a) - isWx(b)) || (isWx(a) ? pop(a, b) : activeDir * (SORTS[activeSort](a, b) || pop(a, b))));
+  items.forEach(el => el.parentElement.append(el));
+}
+function setSort(ch, dir) {
+  setActiveChip(sortChips, ch);
+  activeSort = ch.dataset.sort;
+  activeDir = dir;
+  sortGroup.dataset.dir = dir === 1 ? 'asc' : 'desc';
+  sortGroup.setAttribute('aria-label', dir === 1 ? 'Sortowanie' : 'Sortowanie, odwrotna kolejność');
+}
+sortChips.forEach(ch => {
   ch.addEventListener('click', () => {
-    setActiveChip(chips, ch);
-    activeFilter = ch.dataset.filter;
+    setSort(ch, ch.dataset.sort === activeSort ? -activeDir : 1);
+    ch.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     saveFilters();
-    applyFilters();
+    sortItems();
   });
 });
 regionChips.forEach(ch => {
@@ -427,16 +443,24 @@ regionChips.forEach(ch => {
 });
 try {
   const saved = JSON.parse(localStorage.getItem(FILTERS_KEY) || '{}');
-  // „Ulubione” bez żadnej ulubionej kamery pokazałyby pustą stronę – wtedy zostaje „Wszystkie”
-  const chip = saved.filter === 'fav' && !favorites.size ? null : chips.find(ch => ch.dataset.filter === saved.filter);
   const regionChip = regionChips.find(ch => ch.dataset.region === saved.region);
-  if (chip) { setActiveChip(chips, chip); activeFilter = saved.filter; }
   if (regionChip) { setActiveChip(regionChips, regionChip); activeRegion = saved.region; }
+  const sortChip = sortChips.find(ch => ch.dataset.sort === saved.sort);
+  if (sortChip) setSort(sortChip, saved.dir === -1 ? -1 : 1);
 } catch (_) {}
+// Bike/Snow w nagłówku ustawiają sortowanie (sekcji Bike i Snow już nie ma)
+document.querySelectorAll('.nav a[data-sort]').forEach(a => {
+  a.addEventListener('click', () => {
+    setSort(sortChips.find(ch => ch.dataset.sort === a.dataset.sort), 1);
+    saveFilters();
+    sortItems();
+  });
+});
 q.addEventListener('focus', () => {
   document.querySelector('.searchbar').scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
 syncFavButtons();
+sortItems();
 applyFilters();
 
 // Panel prognozy (Open-Meteo, bez klucza). Wynik trzymamy w localStorage na godzinę,
