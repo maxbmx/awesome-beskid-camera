@@ -24,6 +24,7 @@ const CAMERAS = [
   { cats: ['snow'], region: 'wisla', name: 'Ustroń – Lisia Polana', src: 'https://imageserver.webcamera.pl/umiesc/lisia-polana-ustron-kamera' },
   { cats: ['snow'], region: 'wisla', name: 'Wisła – Klepki', src: 'https://polineo.pl:5443/LiveApp/play.html?name=Q8aJqj0p7sUXGep15093231011287407' },
   { cats: ['snow'], region: 'wisla', name: 'Wisła – Cieńków', src: 'https://imageserver.webcamera.pl/umiesc/wisla-cienkow' },
+  { cats: ['snow'], region: 'wisla', name: 'Wisła – Nowa Osada', src: 'https://imageserver.webcamera.pl/umiesc/nowaosada-3' },
   { cats: ['snow'], region: 'wisla', name: 'Istebna – Złoty Groń', src: 'https://imageserver.webcamera.pl/umiesc/zlotygron' },
   { cats: ['snow'], region: 'zywiecki', name: 'Korbielów – Pilsko – Miziowa', src: 'https://video.itcom.pl/korbielow1/embed.html' },
   { cats: ['snow'], region: 'zywiecki', name: 'Zawoja – Mosorny Groń', src: 'https://imageserver.webcamera.pl/umiesc/zawoja' },
