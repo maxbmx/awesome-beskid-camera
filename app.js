@@ -2,36 +2,36 @@
 // Kolejność listy = sortowanie „Popularne”. Kamera może mieć kilka kategorii (cats).
 // region '' = kafel dotyczy całych Beskidów; scaled = strona rysowana w rozmiarze desktopowym i pomniejszana.
 const CAMERAS = [
-  { cats: ['bike'], region: 'bielsko', name: 'Bielsko-Biała – Szyndzielnia – Schronisko', src: 'https://imageserver.webcamera.pl/umiesc/szyndzielnia' },
+  { cats: ['bike'], region: 'bielsko', name: 'Bielsko-Biała – Szyndzielnia – Schronisko', src: 'https://player.webcamera.pl/enet24_cam_a07089' },
   { cats: ['bike'], region: 'bielsko', name: 'Bielsko-Biała – Szyndzielnia – Polana', src: 'https://embed.widoki.tv/?camera=szyndzielnia' },
   { cats: ['bike'], region: 'bielsko', name: 'Bielsko-Biała – Szyndzielnia – Wieża ZIAD Tower', src: 'https://kamery.euro-lan.pl:8080/stream/stream.html?src=kamera1&mode=webrtc,mse,hls,mjpeg&autoplay=true&muted=true' },
   { cats: ['bike'], region: 'bielsko', name: 'Bielsko-Biała – Szyndzielnia – Kolej linowa', src: 'https://kamery.euro-lan.pl:8080/stream/stream.html?src=kamera3&mode=webrtc,mse,hls,mjpeg&autoplay=true&muted=true' },
   { cats: ['bike'], region: 'bielsko', name: 'Magurka Wilkowicka', src: 'https://streaming.ovh/Magurka/embed.html' },
   { cats: ['snow'], region: 'bielsko', name: 'Dębowiec – górna stacja', src: 'https://stream.bbosir.bielsko.pl:8888/stok_gorna/' },
   { cats: ['snow'], region: 'bielsko', name: 'Dębowiec – dolna stacja', src: 'https://stream.bbosir.bielsko.pl:8888/stok_dolna/' },
-  { cats: ['bike', 'snow'], region: 'szczyrk', name: 'Szczyrk – Gondola SMR', src: 'https://imageserver.webcamera.pl/umiesc/szczyrk-gondola' },
-  { cats: ['snow'], region: 'szczyrk', name: 'Szczyrk – Skrzyczne – FIS', src: 'https://imageserver.webcamera.pl/umiesc/cos-szczyrk-jaworzyna' },
-  { cats: ['snow'], region: 'szczyrk', name: 'Szczyrk – Skrzyczne – szczyt', src: 'https://imageserver.webcamera.pl/umiesc/cos-szczyrk' },
-  { cats: ['snow'], region: 'szczyrk', name: 'Szczyrk – Małe Skrzyczne – Hala Skrzeczeńska', src: 'https://imageserver.webcamera.pl/umiesc/szczyrk-hala-skrzyczenska-2' },
-  { cats: ['snow'], region: 'szczyrk', name: 'Szczyrk – Solisko', src: 'https://imageserver.webcamera.pl/umiesc/szczyrk-solisko' },
-  { cats: ['snow'], region: 'szczyrk', name: 'Szczyrk – Zbójnicka Kopa', src: 'https://imageserver.webcamera.pl/umiesc/szczyrk-zbojnicka-kopa' },
-  { cats: ['snow'], region: 'szczyrk', name: 'Szczyrk – Beskid Sport Arena', src: 'https://imageserver.webcamera.pl/umiesc/beskidsport' },
-  { cats: ['snow'], region: 'szczyrk', name: 'Szczyrk – Biały Krzyż', src: 'https://imageserver.webcamera.pl/umiesc/bialy-krzyz' },
-  { cats: ['bike', 'snow'], region: 'wisla', name: 'Wisła – Skolnity Ski&Bike', src: 'https://imageserver.webcamera.pl/umiesc/skolnity-2' },
-  { cats: ['bike'], region: 'wisla', name: 'Wisła – Skolnity, wieża widokowa', src: 'https://imageserver.webcamera.pl/umiesc/skolnity-wieza-widokowa' },
-  { cats: ['bike', 'snow'], region: 'wisla', name: 'Czantoria – kolej', src: 'https://imageserver.webcamera.pl/umiesc/czantoria3' },
+  { cats: ['bike', 'snow'], region: 'szczyrk', name: 'Szczyrk – Gondola SMR', src: 'https://player.webcamera.pl/tmr_cam_9726a2' },
+  { cats: ['snow'], region: 'szczyrk', name: 'Szczyrk – Skrzyczne – FIS', src: 'https://player.webcamera.pl/cos_cam_0e193b' },
+  { cats: ['snow'], region: 'szczyrk', name: 'Szczyrk – Skrzyczne – szczyt', src: 'https://player.webcamera.pl/cos_cam_877af9' },
+  { cats: ['snow'], region: 'szczyrk', name: 'Szczyrk – Małe Skrzyczne – Hala Skrzeczeńska', src: 'https://player.webcamera.pl/tmr_cam_c488d9' },
+  { cats: ['snow'], region: 'szczyrk', name: 'Szczyrk – Solisko', src: 'https://player.webcamera.pl/tmr_cam_21195a' },
+  { cats: ['snow'], region: 'szczyrk', name: 'Szczyrk – Zbójnicka Kopa', src: 'https://player.webcamera.pl/tmr_cam_bbce85' },
+  { cats: ['snow'], region: 'szczyrk', name: 'Szczyrk – Beskid Sport Arena', src: 'https://player.webcamera.pl/beskidsport_cam_520966' },
+  { cats: ['snow'], region: 'szczyrk', name: 'Szczyrk – Biały Krzyż', src: 'https://player.webcamera.pl/bialykrzyz_cam_b23041' },
+  { cats: ['bike', 'snow'], region: 'wisla', name: 'Wisła – Skolnity Ski&Bike', src: 'https://player.webcamera.pl/skolnity_cam_6cbbe6' },
+  { cats: ['bike'], region: 'wisla', name: 'Wisła – Skolnity, wieża widokowa', src: 'https://player.webcamera.pl/skolnity_cam_49597d' },
+  { cats: ['bike', 'snow'], region: 'wisla', name: 'Czantoria – kolej', src: 'https://player.webcamera.pl/czantoria_cam_3166d9' },
   { cats: ['snow'], region: 'wisla', name: 'Ustroń – Czantoria', src: 'https://player.webcamera.pl/czantoria_cam_2321a8' },
-  { cats: ['snow'], region: 'wisla', name: 'Ustroń – Lisia Polana', src: 'https://imageserver.webcamera.pl/umiesc/lisia-polana-ustron-kamera' },
+  { cats: ['snow'], region: 'wisla', name: 'Ustroń – Lisia Polana', src: 'https://player.webcamera.pl/lisiapolana_cam_bbd518' },
   { cats: ['snow'], region: 'wisla', name: 'Wisła – Klepki', src: 'https://polineo.pl:5443/LiveApp/play.html?name=Q8aJqj0p7sUXGep15093231011287407' },
-  { cats: ['snow'], region: 'wisla', name: 'Wisła – Cieńków', src: 'https://imageserver.webcamera.pl/umiesc/wisla-cienkow' },
-  { cats: ['snow'], region: 'wisla', name: 'Wisła – Nowa Osada', src: 'https://imageserver.webcamera.pl/umiesc/nowaosada-3' },
-  { cats: ['snow'], region: 'wisla', name: 'Istebna – Złoty Groń', src: 'https://imageserver.webcamera.pl/umiesc/zlotygron' },
+  { cats: ['snow'], region: 'wisla', name: 'Wisła – Cieńków', src: 'https://player.webcamera.pl/cienkow_cam_aaa4dd' },
+  { cats: ['snow'], region: 'wisla', name: 'Wisła – Nowa Osada', src: 'https://player.webcamera.pl/nowaosada_cam_82f413' },
+  { cats: ['snow'], region: 'wisla', name: 'Istebna – Złoty Groń', src: 'https://player.webcamera.pl/zlotygron_cam_05cebe' },
   { cats: ['snow'], region: 'zywiecki', name: 'Korbielów – Pilsko – Miziowa', src: 'https://video.itcom.pl/korbielow1/embed.html' },
-  { cats: ['snow'], region: 'zywiecki', name: 'Zawoja – Mosorny Groń', src: 'https://imageserver.webcamera.pl/umiesc/zawoja' },
-  { cats: ['snow'], region: 'zywiecki', name: 'Zwardoń – Zwardoń Ski', src: 'https://imageserver.webcamera.pl/umiesc/zwardon-ski' },
-  { cats: ['bike', 'snow'], region: 'maly', name: 'Góra Żar – kolej PKL', src: 'https://imageserver.webcamera.pl/umiesc/gorazar' },
-  { cats: ['bike', 'snow'], region: 'maly', name: 'Góra Żar – panorama', src: 'https://imageserver.webcamera.pl/umiesc/gorazar2' },
-  { cats: ['snow'], region: 'maly', name: 'Rzyki – Czarny Groń', src: 'https://imageserver.webcamera.pl/umiesc/czarnygron-stok2' },
+  { cats: ['snow'], region: 'zywiecki', name: 'Zawoja – Mosorny Groń', src: 'https://player.webcamera.pl/skywind_cam_abccb5' },
+  { cats: ['snow'], region: 'zywiecki', name: 'Zwardoń – Zwardoń Ski', src: 'https://player.webcamera.pl/zwardon_cam_9eb18f' },
+  { cats: ['bike', 'snow'], region: 'maly', name: 'Góra Żar – kolej PKL', src: 'https://player.webcamera.pl/gorazar_cam_2f2889' },
+  { cats: ['bike', 'snow'], region: 'maly', name: 'Góra Żar – panorama', src: 'https://player.webcamera.pl/gorazar_cam_6b9b6f' },
+  { cats: ['snow'], region: 'maly', name: 'Rzyki – Czarny Groń', src: 'https://player.webcamera.pl/czarnygron_cam_c0df65' },
   { cats: ['weather'], region: '', name: 'Windy', src: 'https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=default&metricTemp=default&metricWind=default&zoom=8&overlay=radar&product=ecmwf&level=surface&lat=49.873&lon=19.164' },
   { cats: ['weather'], region: '', name: 'meteo.pl, Bielsko-Biała', src: 'https://app.meteo.pl/meteogram/49.82,19.04', scaled: true },
 ];
@@ -45,17 +45,25 @@ const tagText = card => card.dataset.cats.split(' ').map(c => TAGS[c]).join(' ·
 const cardTpl = document.getElementById('card-tpl');
 const items = CAMERAS.map(cam => {
   const card = cardTpl.content.firstElementChild.cloneNode(true);
-  Object.assign(card.dataset, { cats: cam.cats.join(' '), region: cam.region, name: cam.name });
+  Object.assign(card.dataset, { cats: cam.cats.join(' '), region: cam.region, name: cam.name, src: cam.src });
   const frame = card.querySelector('iframe');
   frame.title = `Kamera: ${cam.name}`;
   frame.dataset.src = cam.src;
   frame.classList.toggle('frame-scaled', !!cam.scaled);
+  // Odtwarzacz webcamera.pl rusza dopiero po kliknięciu, więc kafel pokazuje ich aktualne zdjęcie z kamery
+  const wcam = cam.src.match(/^https:\/\/player\.webcamera\.pl\/(\w+)$/)?.[1];
+  if (wcam) {
+    const img = Object.assign(new Image(), { alt: '', loading: 'lazy', className: 'frame-img' });
+    img.dataset.base = `https://imageserver.webcamera.pl/miniaturki/${wcam}.stream.jpg`;
+    img.src = img.dataset.base;
+    frame.replaceWith(img);
+  }
   card.querySelector('.frame-click-mask').setAttribute('aria-label', `Otwórz podgląd: ${cam.name}`);
   card.querySelector('.label').textContent = cam.name;
   document.querySelector(`.grid[data-cat="${isWx(card) ? 'weather' : 'cams'}"]`).append(card);
   return card;
 });
-const getCameraUrl = card => card.querySelector('iframe').dataset.src;
+const getCameraUrl = card => card.dataset.src;
 const popRank = new Map(items.map((card, i) => [card, i]));
 const regionChips = [...document.querySelectorAll('.chip[data-region]')];
 const lazyFrames = [...document.querySelectorAll('iframe.lazy-iframe')];
@@ -116,18 +124,32 @@ const slug = (s) => (s || '')
 // ID ulubionej kamery to jej adres – nie zmienia się przy zmianie nazwy ani kategorii
 const srcId = src => slug(src.replace(/^https?:\/\//, '').slice(0, 80));
 
-// Kamery webcamera.pl osadzamy bezpośrednio (bez przekierowania z player.webcamera.pl,
-// które dopisywało wpis do historii). Stare ID ulubionych przenosimy na nowe adresy.
-// shortcut: migracja z 2026-11-09, do usunięcia po 2027-05 (kto nie wejdzie do tego czasu, straci ulubione).
-const LEGACY_SRC = {
-  'https://imageserver.webcamera.pl/umiesc/szyndzielnia': 'https://player.webcamera.pl/enet24_cam_a07089',
-  'https://imageserver.webcamera.pl/umiesc/cos-szczyrk-jaworzyna': 'https://player.webcamera.pl/cos_cam_0e193b',
-  'https://imageserver.webcamera.pl/umiesc/szczyrk-hala-skrzyczenska-2': 'https://player.webcamera.pl/tmr_cam_c488d9',
-  'https://imageserver.webcamera.pl/umiesc/szczyrk-solisko': 'https://player.webcamera.pl/tmr_cam_21195a',
-  'https://imageserver.webcamera.pl/umiesc/bialy-krzyz': 'https://player.webcamera.pl/bialykrzyz_cam_b23041',
-  'https://imageserver.webcamera.pl/umiesc/zwardon-ski': 'https://player.webcamera.pl/zwardon_cam_9eb18f',
-  'https://imageserver.webcamera.pl/umiesc/czarnygron-stok2': 'https://player.webcamera.pl/czarnygron_cam_c0df65'
-};
+// Kamery webcamera.pl: kafel pokazuje zdjęcie, podgląd ich odtwarzacz (wcześniej widżet /umiesc, który tylko odsyłał na webcamera.pl).
+// Ulubione z adresów /umiesc przenosimy na adresy odtwarzacza; jeszcze starsze adresy odtwarzacza są takie same jak obecne.
+// shortcut: migracja z 2026-12-26, do usunięcia po 2027-06 (kto nie wejdzie do tego czasu, straci ulubione).
+const LEGACY_SRC = Object.fromEntries(Object.entries({
+  enet24_cam_a07089: 'szyndzielnia',
+  tmr_cam_9726a2: 'szczyrk-gondola',
+  cos_cam_0e193b: 'cos-szczyrk-jaworzyna',
+  cos_cam_877af9: 'cos-szczyrk',
+  tmr_cam_c488d9: 'szczyrk-hala-skrzyczenska-2',
+  tmr_cam_21195a: 'szczyrk-solisko',
+  tmr_cam_bbce85: 'szczyrk-zbojnicka-kopa',
+  beskidsport_cam_520966: 'beskidsport',
+  bialykrzyz_cam_b23041: 'bialy-krzyz',
+  skolnity_cam_6cbbe6: 'skolnity-2',
+  skolnity_cam_49597d: 'skolnity-wieza-widokowa',
+  czantoria_cam_3166d9: 'czantoria3',
+  lisiapolana_cam_bbd518: 'lisia-polana-ustron-kamera',
+  cienkow_cam_aaa4dd: 'wisla-cienkow',
+  nowaosada_cam_82f413: 'nowaosada-3',
+  zlotygron_cam_05cebe: 'zlotygron',
+  skywind_cam_abccb5: 'zawoja',
+  zwardon_cam_9eb18f: 'zwardon-ski',
+  gorazar_cam_2f2889: 'gorazar',
+  gorazar_cam_6b9b6f: 'gorazar2',
+  czarnygron_cam_c0df65: 'czarnygron-stok2'
+}).map(([cam, widget]) => [`https://player.webcamera.pl/${cam}`, `https://imageserver.webcamera.pl/umiesc/${widget}`]));
 let favorites = loadFavs();
 items.forEach(el => { el.dataset.id = srcId(getCameraUrl(el)); });
 {
@@ -175,6 +197,8 @@ function updateModalContent(index) {
   const card = items[index];
   if (!card) return;
   const { name } = card.dataset;
+  // Odtwarzacz webcamera.pl bez nagłówka Referer przekierowuje na widżet, który tylko odsyła na ich stronę – wysyłamy mu samą domenę
+  camModalIframe.referrerPolicy = getCameraUrl(card).startsWith('https://player.webcamera.pl/') ? 'strict-origin' : 'no-referrer';
   camModalIframe = swapFrameSrc(camModalIframe, getCameraUrl(card));
   camModalIframe.title = `Kamera: ${name}`;
   camModalLabel.textContent = `${name} · ${tagText(card)}`;
@@ -509,6 +533,13 @@ if ('IntersectionObserver' in window) {
   frameWraps.forEach(wrap => nearViewport.add(wrap));
   syncTileFrames();
 }
+
+// Zdjęcia webcamera.pl odświeżają się co kilka minut – pobieramy nowe co minutę, gdy strona jest widoczna
+setInterval(() => {
+  if (document.hidden || isModalOpen()) return;
+  const t = Math.floor(Date.now() / 60000);
+  document.querySelectorAll('img.frame-img').forEach(img => { img.src = `${img.dataset.base}?t=${t}`; });
+}, 60000);
 
 const scaledFrames = [...document.querySelectorAll('iframe.frame-scaled')];
 if (scaledFrames.length && 'ResizeObserver' in window) {
