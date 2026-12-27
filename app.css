@@ -1055,3 +1055,12 @@ html:has(.cam-modal[open]) {
   background: #fff;
   transform: scale(1.3);
 }
+
+/* Zdjęcie z kamery webcamera.pl w kaflu (podgląd otwiera ich odtwarzacz) */
+.frame .frame-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
